@@ -1,0 +1,712 @@
+Agni Express cinematic site: master prompt for Google AI Studio
+10 Dec 2026 · @niranjan
+Before you paste
+Paste everything from "Master prompt" to the end into Google AI Studio Build mode. It contains all 13 planning deliverables. To get it as one file, use ⋯ beside the doc's name, then Export, then Markdown, and delete this first section.
+• 3D assets: AI Studio will not model in Blender. The prompt makes it build code-generated stand-ins that you later swap for real GLB files without rewriting scenes.
+• Flutter: AI Studio's Build mode lists web apps and native Android (Kotlin), not Flutter. The phone screens are therefore React replicas of a Flutter design, not a working app.
+• Build in phases: this is too large to expect in one pass. The prompt makes AI Studio stop after each of five phases so you can check it.
+• Brand and wireframes: only the brief was attached. Colours, fonts, headlines, screen layouts and sample data below are my proposals. Replace them with real Agni Express material before the client sees it.
+• Length: the story is about 36 screen-heights on desktop and 60% of that on phones, with chapter navigation and skip controls.
+Master prompt
+You are a senior creative technologist and front-end architect. Build a real, working, scroll-driven 3D presentation website for Agni Express, a courier and logistics business, to be shown to the client. It must feel like a product launch film that the viewer controls by scrolling. Follow this specification exactly. Where it is silent, choose the simpler, faster option and tell me what you chose.
+0. Non-negotiable rules
+1.  Every interface is built from live React components. Never use screenshots or pictures of dashboards or phone screens.
+2.  Never present a flat image as a 3D model. If a GLB file is missing, build the object procedurally in Three.js and mark it as a stand-in in the asset manifest and the debug overlay.
+3.  All animation state is a pure function of scroll progress. Scrolling backwards must rewind every scene correctly. No setTimeout sequences inside scroll scenes.
+4.  Native scrolling stays in control. No wheel hijacking and no forced snapping.
+5.  This is a front-end demonstration. Build no real backend, authentication, payments or tracking. Show a persistent "Presentation demo data" badge on every interface.
+6.  Invent no business claims (coverage, volumes, awards, client names, delivery times). Where one is needed, show [TO CONFIRM].
+7.  Motion must explain something. No constant spinning, heavy glow, lens flares or decorative particle storms.
+8.  Do not put the site in one giant component.
+1. Stack
+• Next.js (App Router) with TypeScript in strict mode. If Next.js is unavailable in this environment, use React with Vite and keep the same folder structure.
+• three, @react-three/fiber, @react-three/drei; add @react-three/postprocessing only for the top quality tier.
+• gsap with ScrollTrigger, and useGSAP from @gsap/react for scoping and cleanup.
+• motion (Framer Motion) for discrete interface transitions only. GSAP owns everything tied to scroll. They must never animate the same property of the same element.
+• zustand for scene state. Inline SVG for routes, diagrams and icons. Tailwind CSS with design tokens.
+• Use the latest mutually compatible stable versions.
+2. Design system (proposed; keep all values in design/tokens.ts)
+Token
+Value
+Use
+ink
+#0B0D10
+Cinematic background
+surface
+#14181E
+Dark panels
+paper
+#F4F1EA
+Light interfaces, text on dark
+flame
+#FF5A1F
+Brand, primary action, active route
+ember
+#FFB020
+In progress, warnings
+success
+#2FBF71
+Delivered, resolved
+danger
+#E5484D
+Failed, damaged, lost
+info
+#3B82F6
+In transit
+• Type: Space Grotesk for headlines, Inter for interface text, JetBrains Mono for tracking IDs. Headlines use clamp(2.5rem, 6vw, 6rem).
+• Radius 8 / 12 / 20 px. Spacing on a 4 px grid. Easing: power2.inOut for camera, power3.out for entrances, linear for scrubbed travel.
+• Wordmark: the text "AGNI EXPRESS" in the display face, until a logo file is supplied at public/brand/logo.svg.
+• Web and mobile use the same tokens, status colours, status names and icons.
+3. One demo story, one data source
+Create data/demo.ts and drive every scene from it, so one shipment is followed across website, workspaces, phones, 3D journey and architecture.
+• Shipment AGX-DEMO-240117: Chennai to Coimbatore, 1.8 kg, medium box, COD ₹1,249.
+• Sender: "Demo Seller – Kaveri Crafts". Receiver: "Demo Customer – A. Kumar", phone +91 XXXXX X0117.
+• Rider: "Demo Rider R-07". Hubs: "Chennai Origin Hub", "Coimbatore Destination Hub".
+• Add 25 more fictional shipments with mixed statuses, 8 customers, 5 sellers, 6 riders and 6 support tickets. Totals shown on cards must match the rows in the data.
+Status order: BOOKED → PICKUP_ASSIGNED → PICKED_UP → ORIGIN_HUB → SCANNED → SORTED → DISPATCHED → IN_TRANSIT → DESTINATION_HUB → DELIVERY_ASSIGNED → OUT_FOR_DELIVERY → DELIVERED.
+Exception transitions:
+• PICKUP_ASSIGNED → PICKUP_FAILED → PICKUP_ASSIGNED
+• OUT_FOR_DELIVERY → DELIVERY_FAILED → REATTEMPT → OUT_FOR_DELIVERY
+• DELIVERY_FAILED → RETURN_INITIATED → RETURNED
+• any hub or transit status → DAMAGED or LOST, each opening a support ticket
+4. Build phases
+Build one phase at a time. After each, run a type check and build, report pass or fail against the matching acceptance criteria in section 17, list stand-ins, then stop and wait for me to say "continue".
+1.  Foundation: tokens, data, scroll system, shared canvas, asset manifest, navigation, quality tiers, scenes S01–S02.
+2.  Web experience: S03–S09.
+3.  Mobile experience: S10–S13.
+4.  Logistics and system: S14–S17.
+5.  Hardening: performance, accessibility, fallbacks, full acceptance pass.
+5. Cinematic storyboard and scroll sequence
+Global conventions
+• Units are metres, Y is up. Camera is written as position → look-at target. Rotations are degrees (x, y, z).
+• p is a scene's local progress from 0 to 1. Every scene uses ScrollTrigger with start: "top top", end: "+=<length>vh", pin: true, scrub: 0.6.
+• Ranges below are desktop. On widths under 768 px multiply every length by 0.6.
+• Headlines enter line by line (24 px rise, mask reveal) and leave before the next headline arrives. All text is real DOM text.
+• Transitions overlap the last 8% of one scene with the first 8% of the next, so there is never an empty frame.
+• Tiers: Full (3D and effects), Lite (fewer polygons, no post-processing), Static (posters and stacked content).
+Scene
+Chapter
+Scroll range (vh)
+Length (vh)
+S01 Opening parcel
+Intro
+0–260
+260
+S02 Business introduction
+Intro
+260–360
+100
+S03 Customer website
+Web
+360–580
+220
+S04 Customer dashboard
+Web
+580–760
+180
+S05 Seller workspace
+Web
+760–930
+170
+S06 Admin dashboard
+Web
+930–1170
+240
+S07 Operations manager
+Web
+1170–1340
+170
+S08 Hub manager
+Web
+1340–1510
+170
+S09 Support workspace
+Web
+1510–1640
+130
+S10 Web to mobile
+Mobile
+1640–1820
+180
+S11 Customer app
+Mobile
+1820–2200
+380
+S12 Rider app
+Mobile
+2200–2540
+340
+S13 Hub staff app
+Mobile
+2540–2690
+150
+S14 Logistics journey
+Journey
+2690–3070
+380
+S15 Exceptions
+Journey
+3070–3250
+180
+S16 Architecture
+System
+3250–3470
+220
+S17 Ecosystem finale
+Close
+3470–3590
+120
+S01 Opening parcel
+• Set: ink background, soft floor with contact shadow, warm key light from front-left, cool rim from back-right, at most 200 slow dust particles. Light depth of field on Full only.
+• Start: camera (0, 0.4, 5) → (0, 0, 0), fov 35. Hero parcel at (0, 0, 0), rotation (8, -25, 0), floating ±0.03 m while idle.
+• p 0.00–0.20: camera dollies to (0, 0.25, 2.6). Text: "Every delivery starts with a promise."
+• p 0.20–0.40: parcel rotates to (0, 155, 0), showing shipping label and barcode. A thin scan line crosses the barcode.
+• p 0.40–0.52: parcel turns to face front (0, 360, 0). Wordmark reveals. Text: "Agni Express".
+• p 0.52–0.70: parcel travels to (1.6, 0.2, -2); camera follows to (0.8, 1.6, 3.5).
+• p 0.68–0.85: a flame-coloured route draws across a stylised floor map with origin and destination markers.
+• p 0.85–1.00: flaps open; small device panels rise out in an arc. This hands over to S02.
+• Lite: no particles or depth of field, mobile parcel, parcel stays centred. Static: parcel poster with the three headlines stacked.
+S02 Business introduction
+• Camera (0, 1.6, 4.5) → (0, 0.6, 0). Panels settle at radius 1.6 around the open parcel, each tilted 12° to centre.
+• Reveal in turn: Customers, Sellers, Riders, Hubs, Operations, Support, with one line each. Text: "One parcel. One connected system."
+• Exit: the Customers panel grows and becomes the S03 browser frame.
+• Lite and Static: six cards in a grid.
+S03–S09 Web workspaces
+• Camera: orthographic feel, fov 25, (0, 0, 8) → (0, 0, 0). 3D pauses; the browser frame is DOM with CSS perspective.
+• The frame enters at rotateY -18°, rotateX 8°, scale 0.8 and settles flat by p 0.12 so text is crisp.
+• UI and text beats are in section 8. Scene headline sits above or left of the frame, never over data.
+• Exit: the current workspace slides back 120 px and dims while the next sidebar slides in, keeping one continuous frame.
+• Lite: frame fills the width, no tilt. Static: each workspace rendered in its final state, in document flow.
+S10–S13 Mobile
+• Camera (0, 0, 4) → (0, 0, 0), fov 30. Phone height 1.5 m in scene scale, at (0.7, 0, 0) with captions on the left; centred on small screens.
+• While a screen is being read, phone rotation stays within y ±15°. Larger turns happen only between screen groups.
+• Beats are in sections 9–11. Lite: CSS 3D phone instead of WebGL. Static: a horizontal, swipeable row of screens.
+S14 Logistics journey
+• Isometric-style diorama laid along the X axis: sender (0), origin hub (8), highway (16–24), destination hub (32), receiver (40).
+• Camera starts (-4, 6, 8) → (0, 0, 0) and tracks the parcel at that offset. At each hub it lowers to (hubX-2, 3, 4) for the interior.
+• A fixed side timeline highlights the status that matches p. Equal slices of 1/12 per status.
+p
+Status
+What happens
+0.000
+BOOKED
+Phone pings; label prints onto the box
+0.083
+PICKUP_ASSIGNED
+Rider marker links to sender
+0.167
+PICKED_UP
+Parcel loads onto motorcycle, which rides off
+0.250
+ORIGIN_HUB
+Hub roof lifts away
+0.333
+SCANNED
+Conveyor runs; scanner beam hits barcode; marker turns green
+0.417
+SORTED
+Diverter pushes parcel to the Coimbatore lane
+0.500
+DISPATCHED
+Parcel enters van; doors close
+0.583
+IN_TRANSIT
+Van follows the route spline; wheels turn by distance
+0.667
+DESTINATION_HUB
+Van docks; inbound scan
+0.750
+DELIVERY_ASSIGNED
+Rider card attaches to parcel
+0.833
+OUT_FOR_DELIVERY
+Motorcycle follows last-mile spline
+0.917
+DELIVERED
+Handover, proof tick, marker drops
+• Lite: one low-poly asset visible per stage, no hub interiors. Static: a vertical 12-step SVG timeline.
+S15 Exceptions
+• Camera top-down (20, 14, 0.1) → (20, 0, 0). The S14 route flattens into an SVG map.
+• Five equal beats: failed pickup; failed delivery then reattempt; return (route draws in reverse); damaged (hub flags parcel, ticket opens); lost (last scan pulses, escalation opens).
+• Each beat shows trigger, who acts, next status and what the customer is told.
+• Lite and Static: five cards with the same four facts.
+S16 Architecture
+• See section 13. Exit: all nodes pull back into one cluster.
+S17 Ecosystem finale
+• Camera (0, 2.5, 7) → (0, 0.5, 0), slow 20° orbit scrubbed by p. Laptop, two phones, parcel, van and hub stand on one platform joined by routes.
+• Text: "Agni Express. From booking to doorstep, one system." Buttons: "Replay story", "Explore a module", "Discuss next steps" (opens a placeholder contact panel).
+• Lite: laptop, one phone, parcel. Static: poster and the three buttons.
+6. Blender asset inventory and modelling specifications
+Asset pipeline you must build
+• assets/manifest.ts lists every asset: { id, glb: string | null, glbMobile: string | null, poster, nodes, clips, procedural }.
+• useAsset(id) loads the GLB when its path is set and otherwise calls the procedural factory. Both expose the same node names and clip names.
+• Procedural stand-ins must be recognisable, not plain cubes: bevelled edges, canvas-generated cardboard, label and barcode textures, real wheel, window and door parts.
+• Write docs/BLENDER_ASSET_SPEC.md from this section, so a 3D artist can deliver files into public/models/ with no code change beyond the manifest.
+Asset id
+Contents and key nodes
+Max triangles, desktop / mobile
+Largest texture, desktop / mobile
+parcel_hero
+Box 1.0 × 0.7 × 0.8, Flap_FL, Flap_FR, Flap_BL, Flap_BR, Label, Tape
+12k / 4k
+2048 / 1024
+parcel_set
+Small, medium, large cartons and a poly mailer
+6k / 2k
+1024 / 512
+delivery_boxes
+Instanced stack of 5 variants
+3k / 1k
+512 / 512
+motorcycle
+Wheel_F, Wheel_R, Handlebar, CargoBox, simple rider
+25k / 8k
+1024 / 512
+courier_van
+Wheel_FL/FR/RL/RR, Door_Rear_L/R, brand panel
+30k / 10k
+1024 / 512
+warehouse
+Shell, Roof (separate), racks, dock doors
+30k / 8k
+1024 / 512
+conveyor
+Belt with scrolling UV, rollers, Diverter
+8k / 3k
+512 / 512
+scanner
+Handheld and gantry, Beam emissive plane
+6k / 2k
+512 / 512
+smartphone
+Rounded body, glass, Screen plane at 9:19.5
+12k / 5k
+1024 / 512
+laptop
+Lid hinge, Screen plane at 16:10
+12k / 5k
+1024 / 512
+logistics_hub
+Exterior landmark with yard and signage
+15k / 5k
+1024 / 512
+route_path
+Splines Route_Pickup, Route_Line, Route_LastMile
+2k / 1k
+none
+location_marker
+Pin and ground ring
+1k / 500
+none
+Modelling rules for every file
+• GLB, 1 unit = 1 m, Y up, +Z forward, transforms applied, origin at base centre (parcel and devices at volume centre).
+• PBR metallic-roughness. Cardboard roughness 0.85 with a fibre normal map; vehicle paint 0.35; phone glass 0.1.
+• Non-overlapping UVs where a texture or baked ambient occlusion is used. Pack occlusion, roughness and metalness into one map.
+• Bevel visible edges. No unseen interior faces. At most 4 materials per asset.
+• Geometry compressed with Draco or Meshopt; textures as KTX2. Hero file under 1.5 MB; all models together under 8 MB desktop and 3 MB mobile.
+• Screens are blank planes named Screen; interfaces come from code.
+• Shipping label shows wordmark, demo tracking ID, route, weight and a decorative barcode.
+7. Animation clip inventory
+Clips are authored at 30 fps and scrubbed: set the paused action's time to progress × duration, then call mixer.update(0). Never autoplay a story clip.
+Clip
+Asset
+Frames
+Driven by
+Action
+parcel_turn
+parcel_hero
+120
+S01 p 0.20–0.52
+Rotation and slight lift
+parcel_travel
+parcel_hero
+60
+S01 p 0.52–0.70
+Move back and bank
+parcel_open
+parcel_hero
+45
+S01 p 0.85–1.00
+Four flaps, front first
+route_draw
+route_path
+60
+S01, S14
+Reveal by shader or drawRange
+phone_reveal
+smartphone
+60
+S10, S11 start
+Rise from depth, turn to front
+parcel_to_phone
+parcel_hero + smartphone
+45
+S11 p 0.00–0.06
+Box flattens and dissolves as the phone appears in the same silhouette (a match cut, not a mesh morph)
+laptop_open
+laptop
+45
+S17
+Lid hinge
+belt_run
+conveyor
+30 loop
+S14 SCANNED, SORTED
+UV scroll tied to p
+scan_pass
+scanner
+20
+S08, S13, S14
+Beam sweep and confirm
+divert
+conveyor
+20
+S14 SORTED
+Arm pushes parcel
+doors_close
+courier_van
+30
+S14 DISPATCHED
+Rear doors
+drive
+van, motorcycle
+spline
+S14
+Position on spline, wheel angle = distance ÷ radius
+marker_drop
+location_marker
+25
+S14, S15
+Drop and ring pulse
+8. Dashboard animation storyboard
+Build each workspace as a working layout with sidebar, top bar, tables with real rows, filters, status chips and empty and success states. Typing is simulated by revealing characters from p. A fake cursor moves to each control before it activates. After a scene's story, the visitor can click tabs and rows.
+Scene
+p
+Interface action
+S03 Website
+0.00–0.20
+Browser enters; navigation then hero load
+S03
+0.20–0.45
+Tracking panel opens; AGX-DEMO-240117 types in; Track is pressed
+S03
+0.45–0.85
+Timeline fills step by step; route, weight and expected date [TO CONFIRM] appear
+S03
+0.85–1.00
+"Sign in" is pressed; page becomes the customer workspace
+S04 Customer
+0.00–0.30
+Sidebar expands; four cards count up; shipment list populates
+S04
+0.30–0.55
+Row opens a tracking drawer with timeline
+S04
+0.55–0.90
+Booking form: pickup address chosen from saved list, delivery address, parcel details, price [TO CONFIRM]
+S04
+0.90–1.00
+Booking success and notification toast
+S05 Seller
+0.00–0.20
+Business overview: orders, pending pickups, returns, COD due
+S05
+0.20–0.45
+CSV upload fills bulk shipment table; rows validate, one error shown and fixed
+S05
+0.45–0.65
+Select rows, request pickup, statuses change
+S05
+0.65–1.00
+Return approved; business report chart draws
+S06 Admin
+0.00–0.15
+Full-screen shell; sidebar items appear; overview metrics
+S06
+0.15–0.35
+Shipment table filters by status
+S06
+0.35–0.50
+Customer list, then seller list with verification state
+S06
+0.50–0.68
+Rider allocation: drag a pickup onto Demo Rider R-07
+S06
+0.68–0.82
+Hub load panels; COD collected, pending and settled
+S06
+0.82–1.00
+Reports: delivery trend, status mix, hub comparison
+S07 Operations
+0.00–0.20
+Today's parcels by status
+S07
+0.20–0.45
+Pickup allocation board; incoming and outgoing hub queues
+S07
+0.45–0.75
+Delivery monitor with rider progress on an SVG map
+S07
+0.75–1.00
+Failed delivery exception: assign reattempt; report exports
+S08 Hub manager
+0.00–0.30
+Scan panel; parcel scanned; row flips ORIGIN_HUB to SCANNED
+S08
+0.30–0.55
+Sorting lanes fill; parcel moves to Coimbatore lane
+S08
+0.55–0.75
+Dispatch manifest sealed; inventory count drops
+S08
+0.75–1.00
+Damaged or lost report form with reason and photo placeholder
+S09 Support
+0.00–0.30
+Ticket list with priority; complaint opens beside shipment timeline
+S09
+0.30–0.60
+Assign agent; reply typed
+S09
+0.60–1.00
+Escalate one ticket; resolve another
+9. Customer app animation storyboard
+Design it as a Flutter Material 3 app: status bar, app bars, bottom navigation (Home, Shipments, Book, Support, Profile), 48 dp touch targets, bottom sheets, floating labels, ripple on tap. Never shrink a website into the phone. Show a tap indicator before every interaction.
+p
+Screen
+Motion
+0.00–0.06
+Splash
+Parcel match cut; wordmark
+0.06–0.12
+Onboarding
+Three pages swipe
+0.12–0.18
+Login
+Phone number and masked OTP fill
+0.18–0.26
+Home
+Cards and quick actions stagger in
+0.26–0.32
+Book a parcel
+Step indicator starts
+0.32–0.38
+Pickup address
+Saved address selected
+0.38–0.44
+Delivery address
+Fields type in
+0.44–0.50
+Parcel details
+Size chips, weight stepper, COD switch
+0.50–0.57
+Confirmation
+Summary sheet; success tick; ID created
+0.57–0.66
+Tracking
+Map with route and marker
+0.66–0.74
+Shipment timeline
+Steps fill
+0.74–0.80
+History
+List scrolls inside the phone
+0.80–0.87
+Notifications
+Cards slide in
+0.87–0.94
+Support
+Ticket raised
+0.94–1.00
+Profile
+Phone turns 90° and hands over to rider phone
+10. Delivery partner app animation storyboard
+Distinct design: dark high-contrast theme for outdoor use, large single-purpose buttons, bottom navigation (Today, Pickups, Deliveries, COD, Profile).
+p
+Screen
+Motion
+0.00–0.07
+Rider login
+ID and PIN
+0.07–0.15
+Dashboard
+Duty switch on; counts appear
+0.15–0.23
+Assigned pickups
+Card for the demo shipment expands
+0.23–0.30
+Assigned deliveries
+Ordered stop list
+0.30–0.39
+Barcode scanner
+Viewfinder, beam, match
+0.39–0.46
+Pickup confirmation
+Swipe to confirm
+0.46–0.55
+Navigation
+SVG route draws; position advances
+0.55–0.62
+Out for delivery
+Status banner; call button
+0.62–0.70
+Proof of delivery
+OTP, signature stroke, photo placeholder
+0.70–0.78
+Failed delivery
+A second parcel: reason picker
+0.78–0.84
+Reattempt
+New slot chosen
+0.84–0.92
+COD collection
+₹1,249 marked cash; receipt state
+0.92–1.00
+Daily summary
+Delivered, failed and COD totals count up
+11. Hub staff app animation storyboard
+Distinct design: light, dense, rugged-scanner style, persistent large Scan button, tabs (Receive, Sort, Dispatch, Issues).
+p
+Screen
+Motion
+0.00–0.15
+Staff dashboard
+Shift counts
+0.15–0.32
+Parcel receiving
+Expected list ticks down
+0.32–0.50
+Barcode scanning
+Beam, vibration cue, status chip changes
+0.50–0.68
+Sorting
+Large lane code and arrow
+0.68–0.84
+Dispatch
+Bag manifest scanned and sealed
+0.84–1.00
+Exception report
+Damaged selected; photo placeholder; submitted
+12. Web-to-mobile transformation storyboard (S10)
+This is the signature transition. Implement it with real components and measured positions (GSAP Flip or computed transforms), not a crossfade of two pictures.
+p
+Action
+0.00–0.20
+Customer dashboard returns full width; camera pushes in 15%
+0.20–0.40
+Modules lift on separate depth layers: shipment list, tracking timeline, booking form, notifications. Text: "Same system."
+0.40–0.55
+Thin flame lines show all four reading from one shared data node
+0.55–0.78
+Each module narrows and reflows into its mobile layout: table becomes cards, side drawer becomes bottom sheet, sidebar becomes bottom navigation
+0.78–0.90
+Phone rises behind; modules dock into its screen
+0.90–1.00
+A status change on a small laptop view updates the phone at the same moment. Text: "In your pocket."
+Lite: modules restack in 2D. Static: web and mobile versions side by side with labelled pairs.
+13. Technical architecture animation storyboard (S16)
+Label the diagram "Proposed architecture – technology choices to be confirmed". Draw it as accessible SVG over a faint depth grid, in left-to-right layers: clients, API, services, data. Nodes are focusable and show a one-line role on hover, tap or focus.
+p
+Appears
+Connection and data flow shown
+0.00–0.10
+Backend API (centre)
+The platform everything uses
+0.10–0.30
+Public website, customer, seller, admin workspaces (including operations, hub and support roles)
+HTTPS requests to API
+0.30–0.45
+Flutter customer, rider and hub staff apps
+HTTPS to API; push notifications return
+0.45–0.55
+Authentication
+Sign-in issues a token; API checks role on every request
+0.55–0.65
+Database
+API reads and writes shipments, users, COD
+0.65–0.75
+Tracking engine
+Scan event becomes a validated status change and timeline entry
+0.75–0.83
+Notification services
+Status change sends push, SMS or email
+0.83–0.90
+Maps
+Geocoding, routes, rider position
+0.90–0.94
+Reporting
+Aggregates feed admin and seller reports
+0.94–1.00
+Replay
+One pulse follows a hub scan: app → API → auth → tracking → database → notification → customer phone
+Mobile: vertical layered list with the same replay. Static: the finished diagram plus a text table of connections.
+14. Performance optimisation plan
+• One canvas. A single fixed R3F canvas serves all 3D scenes. Mount only the active scene and preload its neighbour using IntersectionObserver. Dispose geometries, materials and textures on unmount, but never dispose a shared cached asset still in use.
+• Render on demand. frameloop="demand"; call invalidate() on scroll updates. Stop rendering in DOM-only scenes and hidden tabs.
+• No React re-render per scroll frame. Write progress to refs and apply it in useFrame or GSAP. Update React state only when the beat index changes.
+• Loading. Server-render headlines and the hero poster. Dynamically import Three.js and each chapter. Never block scrolling behind a loading screen.
+• GPU awareness. Choose a tier from WebGL support, device memory, pointer type and a short frame-rate probe; adjust with drei PerformanceMonitor. Cap device pixel ratio at 2 desktop, 1.5 mobile. Shadows: one 1024 map on Full, baked contact shadow on Lite.
+• Efficiency. Instance repeated boxes and rollers. Keep under 100 draw calls and 200k visible triangles on desktop, 60k on mobile.
+• Cleanup. All GSAP code inside useGSAP with a scope; no orphan ScrollTriggers after navigation; refresh triggers after fonts load and on real resize.
+• Targets. LCP under 2.5 s on simulated 4G, CLS under 0.1, about 60 fps on a recent laptop and at least 30 fps on a mid-range Android phone.
+15. Mobile, reduced-motion and failure fallbacks
+Condition
+Behaviour
+Width under 768 px
+Lite tier, 0.6 scroll length, centred devices, text above visuals, no hover-only actions
+Low-end device or frame rate under 30
+Drop effects, then shadows, then switch WebGL phones to CSS phones
+prefers-reduced-motion
+Static tier: no pinning, scrubbing or camera moves; every scene shows its final state with all text
+No WebGL or context lost
+Poster per 3D scene (SVG until rendered Blender stills exist); all DOM interfaces still work
+GLB fails to load
+Procedural stand-in, logged once
+Video, if later added
+Muted, user-controllable, with poster; never required to understand the story
+Also: keyboard access for all controls, visible focus, WCAG AA contrast, a skip link, a text alternative for each 3D scene, and no flashing.
+Presentation navigation: chapter bar (Intro, Web, Mobile, Journey, System, Close), progress indicator, Previous and Next beat, "Skip scene", arrow and PageUp/PageDown keys for presenting, deep links such as #s11, and a motion on/off switch. Add ?debug=1 to show scene, p, fps, tier and stand-in assets.
+16. Components and structure
+Component
+Responsibility
+CinematicScene
+Camera, lights and objects for one 3D scene
+ScrollStorySection
+Pinning, progress, beats, text slots, static variant
+ThreeDObjectViewer
+Loads an asset by id, scrubs its clips, handles fallback
+AnimatedDeviceMockup
+Browser, laptop and phone shells with live children; WebGL and CSS variants
+DashboardShowcase
+Renders a workspace from a role config and beat index
+MobileAppShowcase
+Renders app screens and native-style transitions
+WorkflowAnimation
+Status machine, journey and exceptions
+ArchitectureVisualization
+SVG nodes, edges and data pulses
+PresentationNavigation
+Chapters, keys, skip, motion switch
+Folders: app/, components/, scenes/s01…s17/, ui/web/, ui/mobile/, three/, assets/, data/, design/, hooks/. Each scene exports a typed config: length, beats, tier variants.
+For phone screens on WebGL models, use drei Html with transform anchored to the Screen node, and hide it when the screen faces away. If text is blurry or misaligned in testing, use the CSS 3D phone for that scene.
+17. Acceptance criteria
+Phase 1
+• S01 shows all seven opening beats: approach, rotation, brand, travel, route, opening, handover.
+• Scrolling up reverses every beat with no stuck or duplicated elements.
+• Removing every GLB path still gives a complete, working scene.
+Phase 2
+• All seven web interfaces exist as live components with the actions in section 8.
+• Totals match data/demo.ts; the demo badge is always visible.
+Phase 3
+• 15 customer, 13 rider and 6 hub staff screens exist, with three visibly different designs and native mobile patterns.
+• S10 shows modules moving from dashboard into phone, not a plain fade.
+Phase 4
+• 12 statuses stay in step between 3D, timeline and labels; all exception cases are shown.
+• Every architecture node has a stated role and at least one labelled connection.
+Phase 5
+• Type check and production build pass with no console errors.
+• Tested at 1440 × 900, 768 × 1024 and 390 × 844 with no clipped text or horizontal scroll.
+• Reduced-motion and no-WebGL modes tell the whole story.
+• A visitor can reach any chapter in one click.
+• Report measured performance against section 14. Say plainly what you could not measure or did not build; do not claim a pass you have not checked.
+Start with Phase 1 now.

@@ -1,0 +1,6 @@
+{
+  "name": "Agni Express",
+  "description": "Scroll-driven 3D cinematic presentation website for Agni Express courier and logistics ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

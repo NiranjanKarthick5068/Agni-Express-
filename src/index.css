@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  --agni-ink: #0B0D10;
+  --agni-surface: #14181E;
+  --agni-surface-elevated: #1C222B;
+  --agni-paper: #F4F1EA;
+  --agni-flame: #FF5A1F;
+  --agni-ember: #FFB020;
+  --agni-success: #2FBF71;
+  --agni-danger: #E5484D;
+  --agni-info: #3B82F6;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+html {
+  background-color: var(--agni-ink);
+  color: var(--agni-paper);
+  font-family: var(--font-sans);
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--agni-ink);
+  color: var(--agni-paper);
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-mono-id {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.headline-scene {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.8vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--agni-flame);
+  color: var(--agni-ink);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: top 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 2px solid var(--agni-paper);
+  outline-offset: 2px;
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--agni-flame);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

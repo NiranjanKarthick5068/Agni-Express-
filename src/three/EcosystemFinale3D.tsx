@@ -1,0 +1,139 @@
+import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { COLORS } from '../design/tokens';
+import { useAsset } from '../assets/useAsset';
+import { evaluateS17Finale } from '../scenes/choreographyFull';
+import { scrollRuntime } from '../store/sceneStore';
+import { buildProceduralParcelHero } from './proceduralAssets';
+import {
+  buildProceduralCourierVan,
+  buildProceduralLaptop,
+  buildProceduralSmartphone,
+  buildProceduralWarehouse,
+} from './proceduralLogisticsAssets';
+
+const _target = new THREE.Vector3();
+
+interface EcosystemFinale3DProps {
+  isLite: boolean;
+}
+
+/**
+ * S17 Ecosystem Finale 3D Platform (Section 5).
+ * Laptop, two phones, hero parcel, courier van, and logistics hub stand on one platform
+ * joined by glowing flame routes. Slow 20 deg orbit scrubbed cleanly by p.
+ */
+export function EcosystemFinale3D({ isLite }: EcosystemFinale3DProps) {
+  const { gl, camera, invalidate } = useThree();
+
+  useAsset('laptop');
+  useAsset('smartphone');
+  useAsset('parcel_hero');
+  useAsset('courier_van');
+  useAsset('logistics_hub');
+
+  const maxAniso = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
+
+  const parcel = useMemo(() => buildProceduralParcelHero(maxAniso), [maxAniso]);
+  const laptop = useMemo(() => buildProceduralLaptop(), []);
+  const phoneCustomer = useMemo(() => buildProceduralSmartphone(COLORS.flame), []);
+  const phoneRider = useMemo(() => buildProceduralSmartphone(COLORS.success), []);
+  const van = useMemo(() => buildProceduralCourierVan(), []);
+  const hub = useMemo(() => buildProceduralWarehouse(COLORS.flame), []);
+
+  // Connecting routes radiating from central hero parcel to all ecosystem touchpoints
+  const routeCurves = useMemo(() => {
+    const endpoints = [
+      new THREE.Vector3(-1.9, 0.08, 0.7), // laptop
+      new THREE.Vector3(-0.7, 0.08, 1.5), // customer phone
+      new THREE.Vector3(0.85, 0.08, 1.4), // rider phone
+      new THREE.Vector3(2.1, 0.08, 0.3), // van
+      new THREE.Vector3(0.0, 0.08, -1.9), // hub
+    ];
+    return endpoints.map((end) => {
+      const mid = end.clone().multiplyScalar(0.5);
+      mid.y = 0.24;
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0.08, 0), mid, end);
+      return new THREE.TubeGeometry(curve, 32, 0.025, 8, false);
+    });
+  }, []);
+
+  useEffect(() => {
+    scrollRuntime.invalidateCanvas = invalidate;
+    invalidate();
+    return () => {
+      if (scrollRuntime.invalidateCanvas === invalidate) {
+        scrollRuntime.invalidateCanvas = null;
+      }
+      parcel.dispose();
+      laptop.dispose();
+      phoneCustomer.dispose();
+      phoneRider.dispose();
+      van.dispose();
+      hub.dispose();
+      routeCurves.forEach((g) => g.dispose());
+    };
+  }, [invalidate, parcel, laptop, phoneCustomer, phoneRider, van, hub, routeCurves]);
+
+  useFrame(() => {
+    const p = scrollRuntime.sceneProgress.s17 ?? 0;
+    const state = evaluateS17Finale(p);
+
+    camera.position.set(state.cameraPos.x, state.cameraPos.y, state.cameraPos.z);
+    _target.set(state.cameraTarget.x, state.cameraTarget.y, state.cameraTarget.z);
+    camera.lookAt(_target);
+    if (camera instanceof THREE.PerspectiveCamera && Math.abs(camera.fov - 35) > 0.1) {
+      camera.fov = 35;
+      camera.updateProjectionMatrix();
+    }
+
+    // Laptop lid smoothly opens from closed (Math.PI/2) to open (-0.22 rad)
+    laptop.nodes.Lid.rotation.x = THREE.MathUtils.lerp(Math.PI * 0.48, -0.22, state.laptopLidOpen);
+  });
+
+  return (
+    <group>
+      {/* Matte studio floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <circleGeometry args={[14, 48]} />
+        <meshStandardMaterial color="#0B0D10" roughness={0.98} metalness={0} envMapIntensity={0.1} />
+      </mesh>
+
+      {/* Circular presentation plinth */}
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[3.4, 3.6, 0.08, 48]} />
+        <meshStandardMaterial color="#161B23" roughness={0.7} metalness={0.25} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]}>
+        <ringGeometry args={[3.22, 3.32, 64]} />
+        <meshBasicMaterial color={COLORS.flame} transparent opacity={0.45} />
+      </mesh>
+
+      {/* Glowing connecting routes */}
+      {routeCurves.map((geo, idx) => (
+        <mesh key={idx} geometry={geo} visible={!isLite || idx < 2}>
+          <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={0.6} roughness={0.35} />
+        </mesh>
+      ))}
+
+      {/* Central Hero Parcel */}
+      <primitive object={parcel.root} position={[0, 0.44, 0]} scale={0.92} rotation={[0, -0.35, 0]} />
+
+      {/* Web Laptop */}
+      <primitive object={laptop.root} position={[-1.9, 0.08, 0.7]} rotation={[0, 0.48, 0]} />
+
+      {/* Customer Mobile Phone */}
+      <primitive object={phoneCustomer.root} position={[-0.7, 0.08, 1.5]} rotation={[0, 0.25, 0]} />
+
+      {/* Rider Mobile Phone, Van & Hub (Full tier) */}
+      {!isLite && (
+        <>
+          <primitive object={phoneRider.root} position={[0.85, 0.08, 1.4]} rotation={[0, -0.28, 0]} />
+          <primitive object={van.root} position={[2.1, 0.08, 0.2]} scale={0.55} rotation={[0, -2.15, 0]} />
+          <primitive object={hub.root} position={[0, 0.08, -1.9]} scale={0.42} />
+        </>
+      )}
+    </group>
+  );
+}
