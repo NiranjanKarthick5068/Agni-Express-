@@ -38,13 +38,14 @@ function MountedWebGLCanvas({
       : [1, 2];
 
   const is3DSceneActive = WEBGL_SCENE_IDS.has(activeSceneId);
+  const keepOpeningMounted = activeSceneId === 's01' || activeSceneId === 's02' || activeSceneId === 'sa';
 
   return (
     <div
       data-testid="cinematic-canvas-container"
       data-3d-active={is3DSceneActive ? 'true' : 'false'}
-      className={`fixed inset-0 z-0 transition-opacity duration-300 ${
-        is3DSceneActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      className={`fixed inset-0 z-0 transition-opacity duration-200 ${
+        is3DSceneActive ? 'visible opacity-100 pointer-events-auto' : 'invisible opacity-0 pointer-events-none'
       }`}
       aria-hidden="true"
     >
@@ -81,8 +82,12 @@ function MountedWebGLCanvas({
       >
         <Suspense fallback={null}>
           <StudioEnvironment castShadows={!isSoftwareGl && !isLite} />
-          {(activeSceneId === 's01' || activeSceneId === 's02') && (
-            <OpeningEcosystem3D isLite={isLite} isSoftwareGl={isSoftwareGl} />
+          {keepOpeningMounted && (
+            <OpeningEcosystem3D
+              isLite={isLite}
+              isSoftwareGl={isSoftwareGl}
+              visible={activeSceneId === 's01' || activeSceneId === 's02'}
+            />
           )}
           {activeSceneId === 's14' && <LogisticsJourney3D isLite={isLite} />}
           {activeSceneId === 's17' && <EcosystemFinale3D isLite={isLite} />}

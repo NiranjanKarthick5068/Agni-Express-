@@ -69,7 +69,7 @@ export function S17EcosystemFinale({
       {moduleDrawerOpen && (
         <div
           data-testid="s17-module-explorer"
-          className="pointer-events-auto mt-4 rounded-xl border border-white/12 bg-[#14181E]/95 p-4 shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto mt-4 rounded-xl border border-white/12 bg-[#14181E]/96 p-4 shadow-2xl"
         >
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#F4F1EA]">
@@ -106,7 +106,7 @@ export function S17EcosystemFinale({
       {contactOpen && (
         <div
           data-testid="s17-contact-panel"
-          className="pointer-events-auto mt-4 max-w-xl rounded-xl border border-white/12 bg-[#14181E]/95 p-5 shadow-2xl backdrop-blur-md"
+          className="pointer-events-auto mt-4 max-w-xl rounded-xl border border-white/12 bg-[#14181E]/96 p-5 shadow-2xl"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

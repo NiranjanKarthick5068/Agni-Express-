@@ -26,9 +26,10 @@ const _lookAtVec = new THREE.Vector3();
 interface OpeningEcosystem3DProps {
   isLite: boolean;
   isSoftwareGl: boolean;
+  visible?: boolean;
 }
 
-export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DProps) {
+export function OpeningEcosystem3D({ isLite, isSoftwareGl, visible = true }: OpeningEcosystem3DProps) {
   const { gl, camera, invalidate } = useThree();
   const selectedRoleId = useSceneStore((s) => s.selectedRoleId);
   const setSelectedRoleId = useSceneStore((s) => s.setSelectedRoleId);
@@ -148,6 +149,7 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
   const panelScreenMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const panelBorderMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
 
+  const boxGlowLightRef = useRef<THREE.PointLight>(null);
   const lastFrameTimeRef = useRef<number>(performance.now());
   const fpsAccumRef = useRef<{ frames: number; lastReport: number }>({
     frames: 0,
@@ -155,6 +157,7 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
   });
 
   useFrame(() => {
+    if (!visible) return;
     const now = performance.now();
     if (debugEnabled) {
       fpsAccumRef.current.frames += 1;
@@ -250,53 +253,96 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
     destMarker.root.visible = !inS02 && s01.destMarkerScale > 0.01;
     destMarker.root.scale.setScalar(Math.max(0.001, s01.destMarkerScale));
 
-    // 6 Ecosystem 3D device panels (rise out in S01 0.89..1.00, settle in S02 ring)
-    const rise = inS02 ? 1 : s01.panelsRiseProgress;
-    const showPanels = !isLite && rise > 0.01;
+    // Warm interior glow rises from inside the box once the flaps open
+    const boxOpenAmount = Math.max(s01.flapFrontOpen, inS02 ? 1 : 0);
+    if (boxGlowLightRef.current) {
+      boxGlowLightRef.current.intensity = boxOpenAmount * 2.4;
+      boxGlowLightRef.current.position.set(s01.parcelPos.x, parcelBaseY + 0.35, s01.parcelPos.z);
+    }
 
+    // 6 Ecosystem 3D device panels:
+    // During S01 end (0.89..1.00), only card 0 peeks gently from the box mouth.
+    // During S02 (0.00..0.85), each card emerges naturally ONE BY ONE from inside the open parcel.
     for (let i = 0; i < 6; i++) {
       const grp = panelGroupRefs.current[i];
       if (!grp) continue;
-      grp.visible = showPanels;
-      if (!showPanels) continue;
+
+      if (isLite) {
+        grp.visible = false;
+        continue;
+      }
+
+      if (!inS02) {
+        // S01 handover: only the first card begins emerging smoothly out of the opened flaps
+        const peek = i === 0 ? s01.panelsRiseProgress : 0;
+        const show = peek > 0.02;
+        grp.visible = show;
+        if (!show) continue;
+
+        const target0 = s02.panels[0];
+        const px = lerp(s01.parcelPos.x, target0.position.x, peek);
+        const py = lerp(parcelBaseY + 0.14, target0.position.y, peek);
+        const pz = lerp(s01.parcelPos.z, target0.position.z, peek);
+
+        grp.position.set(px, py, pz);
+        grp.rotation.set(
+          degToRad(lerp(-55, target0.tiltXDeg, peek)),
+          degToRad(lerp(0, target0.rotationYDeg, peek)),
+          0,
+        );
+        grp.scale.setScalar(lerp(0.14, target0.scale, peek));
+
+        const screenMat = panelScreenMatRefs.current[i];
+        if (screenMat) screenMat.opacity = peek;
+        const borderMat = panelBorderMatRefs.current[i];
+        if (borderMat) {
+          borderMat.color.set(COLORS.flame);
+          borderMat.emissive.set(COLORS.flame);
+          borderMat.emissiveIntensity = 0.3;
+          borderMat.opacity = peek;
+        }
+        continue;
+      }
 
       const targetPanel = s02.panels[i];
-      const startX = s01.parcelPos.x;
-      const startY = parcelBaseY + 0.1;
-      const startZ = s01.parcelPos.z;
-
-      const px = lerp(startX, targetPanel.position.x, rise);
-      const py = lerp(startY, targetPanel.position.y, rise);
-      const pz = lerp(startZ, targetPanel.position.z, rise);
+      const show = targetPanel.opacity > 0.02;
+      grp.visible = show;
+      if (!show) continue;
 
       const isSelected = selectedRoleId === roles[i].id;
-      const sc = lerp(0.18, targetPanel.scale * (isSelected ? 1.12 : 1), rise);
+      const sc = targetPanel.scale * (isSelected ? 1.08 : 1);
 
-      grp.position.set(px, py + (isSelected ? 0.08 : 0), pz);
+      grp.position.set(
+        targetPanel.position.x,
+        targetPanel.position.y + (isSelected ? 0.06 : 0),
+        targetPanel.position.z + (isSelected ? 0.12 : 0),
+      );
       grp.rotation.set(
-        degToRad(lerp(0, targetPanel.tiltXDeg, rise)),
-        degToRad(lerp(0, targetPanel.rotationYDeg, rise)),
+        degToRad(targetPanel.tiltXDeg),
+        degToRad(targetPanel.rotationYDeg),
         0,
       );
       grp.scale.setScalar(sc);
 
       const screenMat = panelScreenMatRefs.current[i];
       if (screenMat) {
-        screenMat.opacity = rise * targetPanel.opacity;
+        screenMat.opacity = targetPanel.opacity;
       }
       const borderMat = panelBorderMatRefs.current[i];
       if (borderMat) {
-        const active = isSelected || (inS02 && targetPanel.isHighlighted);
+        const active = isSelected || targetPanel.isHighlighted;
         borderMat.color.set(active ? COLORS.flame : '#2A313D');
         borderMat.emissive.set(active ? COLORS.flame : '#000000');
-        borderMat.emissiveIntensity = active ? 0.35 : 0;
-        borderMat.opacity = rise * targetPanel.opacity;
+        borderMat.emissiveIntensity = active ? 0.42 : 0;
+        borderMat.opacity = targetPanel.opacity;
       }
     }
   });
 
   return (
-    <group>
+    <group visible={visible}>
+      {/* Warm interior flame light radiating upward out of the open cardboard parcel */}
+      <pointLight ref={boxGlowLightRef} position={[0, 0.7, 0]} intensity={0} distance={4.5} decay={2} color="#FF7B3D" />
       {/* Matte obsidian studio cyclorama floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow={!isSoftwareGl && !isLite}>
         <circleGeometry args={[14, 48]} />

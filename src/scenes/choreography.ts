@@ -182,12 +182,12 @@ export function evaluateS01State(rawP: number, isLite = false): S01EvaluatedStat
   let cameraPos: Vec3Tuple = lerpVec3({ x: 0, y: 0.4, z: 5.0 }, { x: 0, y: 0.25, z: 2.6 }, approachT);
   const travelCamGoal: Vec3Tuple = isLite ? { x: 0, y: 1.4, z: 3.8 } : { x: 0.8, y: 1.6, z: 3.5 };
   cameraPos = lerpVec3(cameraPos, travelCamGoal, travelCamT);
-  cameraPos = lerpVec3(cameraPos, { x: 0, y: 1.6, z: 4.5 }, handoverT);
+  cameraPos = lerpVec3(cameraPos, { x: 0, y: 1.62, z: 5.35 }, handoverT);
 
   let cameraTarget: Vec3Tuple = { x: 0, y: 0, z: 0 };
   const travelTargetGoal: Vec3Tuple = isLite ? { x: 0, y: 0.1, z: 0 } : { x: 0.45, y: 0.1, z: -0.7 };
   cameraTarget = lerpVec3(cameraTarget, travelTargetGoal, travelCamT);
-  cameraTarget = lerpVec3(cameraTarget, { x: 0, y: 0.6, z: 0 }, handoverT);
+  cameraTarget = lerpVec3(cameraTarget, { x: 0, y: 1.04, z: 0 }, handoverT);
 
   // Parcel position
   // Start: (0, 0, 0). 0.52-0.70: travels to (1.6, 0.2, -2) on Full; stays centered on Lite.
@@ -264,6 +264,7 @@ export interface S02PanelTransform {
   tiltXDeg: number;
   scale: number;
   opacity: number;
+  revealT: number;
   isHighlighted: boolean;
 }
 
@@ -288,47 +289,89 @@ export function getS02BeatIndex(p: number): number {
   return 0;
 }
 
+/**
+ * Six spacious, non-overlapping gallery slots arranged in a graceful curved arch
+ * above and flanking the open parcel (y=0.36 center) so the box stays clearly visible.
+ */
+const S02_GALLERY_SLOTS: readonly {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  tiltX: number;
+}[] = [
+  { x: -1.96, y: 1.04, z: 0.48, rotY: 22, tiltX: 4 }, // 0: Customers
+  { x: -1.28, y: 1.66, z: -0.08, rotY: 14, tiltX: 7 }, // 1: Sellers
+  { x: -0.45, y: 1.88, z: -0.34, rotY: 5, tiltX: 8 }, // 2: Riders
+  { x: 0.45, y: 1.88, z: -0.34, rotY: -5, tiltX: 8 }, // 3: Hubs
+  { x: 1.28, y: 1.66, z: -0.08, rotY: -14, tiltX: 7 }, // 4: Operations
+  { x: 1.96, y: 1.04, z: 0.48, rotY: -22, tiltX: 4 }, // 5: Support
+];
+
 export function evaluateS02State(rawP: number): S02EvaluatedState {
   const p = clamp01(rawP);
   const beatIndex = getS02BeatIndex(p);
   const beat = S02_BEATS[beatIndex];
   const customersExpandProgress = easePower2InOut(rangeProgress(p, 0.85, 1.0));
 
-  // Camera: (0, 1.6, 4.5) -> (0, 0.6, 0), gentle push toward Customers panel on exit
-  const cameraPos = lerpVec3({ x: 0, y: 1.6, z: 4.5 }, { x: 0, y: 0.9, z: 2.9 }, customersExpandProgress);
-  const cameraTarget = lerpVec3({ x: 0, y: 0.6, z: 0 }, { x: 0, y: 0.85, z: 0.6 }, customersExpandProgress);
+  // Wide studio framing showing the open parcel below and all 6 cards arching above without clipping
+  const cameraPos = lerpVec3({ x: 0, y: 1.62, z: 5.35 }, { x: 0, y: 1.15, z: 3.15 }, customersExpandProgress);
+  const cameraTarget = lerpVec3({ x: 0, y: 1.04, z: 0 }, { x: 0, y: 1.05, z: 0.65 }, customersExpandProgress);
 
-  const radius = 1.6;
   const panelCount = 6;
   const revealedCount = Math.min(6, Math.max(1, Math.floor(rangeProgress(p, 0.0, 0.84) * 6) + 1));
 
+  // Box interior origin where each card naturally emerges from inside the open flaps
+  const boxMouth = { x: 0, y: 0.42, z: 0 };
+
   const panels: S02PanelTransform[] = [];
   for (let i = 0; i < panelCount; i++) {
-    // Arc spanning front hemisphere so all 6 panels are clearly readable around the parcel
-    const angleDeg = -75 + (i / (panelCount - 1)) * 150;
-    const angleRad = degToRad(angleDeg);
-    const revealStart = i * 0.12;
-    const revealT = easePower3Out(rangeProgress(p, revealStart, revealStart + 0.14));
+    const slot = S02_GALLERY_SLOTS[i];
+    // Sequential non-overlapping emergence windows as the user scrolls through S02
+    const revealStart = i === 0 ? 0.0 : i * 0.132;
+    const revealEnd = revealStart + 0.138;
+    const linearT = rangeProgress(p, revealStart, revealEnd);
+    // For card 0 at p=0, let it already peek gently out of the box mouth (t >= 0.22)
+    const rawT = i === 0 ? Math.max(0.22, linearT) : linearT;
+    const revealT = easePower3Out(rawT);
 
-    let x = Math.sin(angleRad) * radius;
-    let y = 0.82 + Math.cos(angleRad) * 0.16;
-    let z = Math.cos(angleRad) * radius * 0.72 - 0.15;
-    let rotY = -angleDeg * 0.72;
-    let tiltX = 12; // 12 deg tilted to center per spec
-    let scale = lerp(0.55, 1.0, revealT);
-    let opacity = lerp(0.28, 1.0, revealT);
+    // Quadratic Bezier arc: straight UP out of the open box mouth first, then glide to gallery slot
+    const liftControl = {
+      x: slot.x * 0.22,
+      y: Math.max(1.38, slot.y + 0.34),
+      z: slot.z * 0.2 + 0.18,
+    };
+    const inv = 1 - revealT;
+    let x = inv * inv * boxMouth.x + 2 * inv * revealT * liftControl.x + revealT * revealT * slot.x;
+    let y = inv * inv * boxMouth.y + 2 * inv * revealT * liftControl.y + revealT * revealT * slot.y;
+    let z = inv * inv * boxMouth.z + 2 * inv * revealT * liftControl.z + revealT * revealT * slot.z;
 
-    // Exit: Customers panel (index 0) grows forward to become S03 browser frame
+    let rotY = lerp(0, slot.rotY, revealT);
+    // Card pitches upward from flat inside the box (-55 deg) to upright viewing angle
+    let tiltX = lerp(-55, slot.tiltX, revealT);
+
+    const isCurrent = beatIndex === i && customersExpandProgress === 0;
+    const focusBoost = isCurrent && revealT > 0.75 ? 1 : 0;
+    let scale = lerp(0.14, 0.96 + focusBoost * 0.06, revealT);
+    if (focusBoost > 0) {
+      z += 0.14;
+    }
+
+    // Completely hidden inside the box before its turn, then crisp fade-in as it clears the flaps
+    let opacity = rawT <= 0.005 ? 0 : clamp01(rawT * 3.2);
+
+    // Exit: Customers panel (index 0) glides forward cleanly to hand off to the next chapter
     if (i === 0 && customersExpandProgress > 0) {
       x = lerp(x, 0, customersExpandProgress);
-      y = lerp(y, 0.88, customersExpandProgress);
-      z = lerp(z, 1.35, customersExpandProgress);
+      y = lerp(y, 1.08, customersExpandProgress);
+      z = lerp(z, 1.45, customersExpandProgress);
       rotY = lerp(rotY, 0, customersExpandProgress);
       tiltX = lerp(tiltX, 0, customersExpandProgress);
-      scale = lerp(scale, 1.65, customersExpandProgress);
+      scale = lerp(scale, 1.45, customersExpandProgress);
+      opacity = 1;
     } else if (customersExpandProgress > 0) {
-      opacity = lerp(opacity, 0.15, customersExpandProgress);
-      z = lerp(z, z - 0.5, customersExpandProgress);
+      opacity = lerp(opacity, 0.14, customersExpandProgress);
+      z = lerp(z, z - 0.55, customersExpandProgress);
     }
 
     panels.push({
@@ -338,6 +381,7 @@ export function evaluateS02State(rawP: number): S02EvaluatedState {
       tiltXDeg: tiltX,
       scale,
       opacity,
+      revealT,
       isHighlighted: beatIndex === i || (beatIndex === 6 && i === 0),
     });
   }
@@ -348,7 +392,7 @@ export function evaluateS02State(rawP: number): S02EvaluatedState {
     beat,
     cameraPos,
     cameraTarget,
-    cameraFov: 35,
+    cameraFov: 36,
     revealedCount,
     panels,
     customersExpandProgress,

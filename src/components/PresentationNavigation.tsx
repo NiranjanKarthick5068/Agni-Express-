@@ -68,7 +68,7 @@ export function PresentationNavigation({
   return (
     <>
       {/* Sleek Obsidian Top Bar: Agni Express Logo — Chapter Links — Motion Control */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#0B0D10]/90 backdrop-blur-md">
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#0B0D10]/96">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 md:gap-8 md:px-8">
           <a
             href="#s01"
@@ -178,7 +178,7 @@ export function PresentationNavigation({
       <div
         role="note"
         data-testid="demo-data-badge"
-        className="fixed top-16 right-8 z-40 hidden rounded-md border border-white/10 bg-[#14181E]/90 px-2.5 py-1 text-[11px] font-medium text-zinc-400 backdrop-blur-md md:block"
+        className="fixed top-16 right-8 z-40 hidden rounded-md border border-white/10 bg-[#14181E]/95 px-2.5 py-1 text-[11px] font-medium text-zinc-400 md:block"
       >
         {BRAND.demoBadgeText}
       </div>
@@ -210,7 +210,7 @@ export function PresentationNavigation({
         {!dockCollapsed && (
           <div
             data-testid="presentation-dock"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#14181E]/95 px-3 py-2 shadow-2xl backdrop-blur-md md:flex-nowrap md:gap-4 md:px-4"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/12 bg-[#14181E]/96 px-3 py-2 shadow-2xl md:flex-nowrap md:gap-4 md:px-4"
           >
             <div className="flex items-center gap-1.5">
               <button

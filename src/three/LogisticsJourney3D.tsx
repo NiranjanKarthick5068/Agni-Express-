@@ -12,6 +12,7 @@ import {
   buildProceduralMotorcycle,
   buildProceduralWarehouse,
 } from './proceduralLogisticsAssets';
+import { createAsphaltRoadTextures, createConcreteDockTexture } from './realisticTextures';
 
 const _lookTarget = new THREE.Vector3();
 
@@ -40,23 +41,32 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
   const parcel = useMemo(() => buildProceduralParcelHero(maxAniso), [maxAniso]);
   const pickupMoto = useMemo(() => buildProceduralMotorcycle(), []);
   const deliveryMoto = useMemo(() => buildProceduralMotorcycle(), []);
-  const courierVan = useMemo(() => buildProceduralCourierVan(), []);
-  const originHub = useMemo(() => buildProceduralWarehouse(COLORS.flame), []);
-  const destHub = useMemo(() => buildProceduralWarehouse(COLORS.success), []);
+  const courierVan = useMemo(() => buildProceduralCourierVan(maxAniso), [maxAniso]);
+  const originHub = useMemo(
+    () => buildProceduralWarehouse(COLORS.flame, 'Chennai Origin Hub', maxAniso),
+    [maxAniso],
+  );
+  const destHub = useMemo(
+    () => buildProceduralWarehouse(COLORS.success, 'Coimbatore Hub', maxAniso),
+    [maxAniso],
+  );
   const conveyor = useMemo(() => buildProceduralConveyor(), []);
   const senderMarker = useMemo(() => buildProceduralLocationMarker(COLORS.flame, 'SenderMarker'), []);
   const receiverMarker = useMemo(() => buildProceduralLocationMarker(COLORS.success, 'ReceiverMarker'), []);
 
+  const asphaltTex = useMemo(() => createAsphaltRoadTextures(maxAniso), [maxAniso]);
+  const dockTex = useMemo(() => createConcreteDockTexture(maxAniso), [maxAniso]);
+
   // Corridor highway spline tube from x = 0 to x = 40
   const { corridorGeo, corridorTotal } = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.04, 0),
-      new THREE.Vector3(8, 0.04, 0),
-      new THREE.Vector3(20, 0.04, 0),
-      new THREE.Vector3(32, 0.04, 0),
-      new THREE.Vector3(40, 0.04, 0),
+      new THREE.Vector3(0, 0.045, 0),
+      new THREE.Vector3(8, 0.045, 0),
+      new THREE.Vector3(20, 0.045, 0),
+      new THREE.Vector3(32, 0.045, 0),
+      new THREE.Vector3(40, 0.045, 0),
     ]);
-    const geo = new THREE.TubeGeometry(curve, 80, 0.09, 8, false);
+    const geo = new THREE.TubeGeometry(curve, 80, 0.08, 8, false);
     const total = geo.index ? geo.index.count : geo.attributes.position.count;
     return { corridorGeo: geo, corridorTotal: total };
   }, []);
@@ -77,6 +87,9 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
       conveyor.dispose();
       senderMarker.dispose();
       receiverMarker.dispose();
+      asphaltTex.map.dispose();
+      asphaltTex.bumpMap.dispose();
+      dockTex.dispose();
       corridorGeo.dispose();
     };
   }, [
@@ -90,6 +103,8 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
     conveyor,
     senderMarker,
     receiverMarker,
+    asphaltTex,
+    dockTex,
     corridorGeo,
   ]);
 
@@ -129,7 +144,7 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
       state.status === 'SCANNED' || state.status === 'SORTED'
         ? 0.72
         : state.status === 'PICKED_UP' || state.status === 'OUT_FOR_DELIVERY'
-          ? 1.1
+          ? 1.12
           : 0.35;
     parcel.root.position.set(state.parcelX, parcelY, state.parcelZ);
     parcel.root.rotation.set(0, 0, 0);
@@ -178,57 +193,69 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
     <group>
       {/* Dedicated camera-tracking obsidian studio lighting across full 40 m logistics corridor */}
       <primitive object={lightTargetObj} />
-      <hemisphereLight args={['#DCE7F7', '#0E1218', 0.85]} />
-      <directionalLight ref={travelKeyRef} position={[4, 9.5, 7.5]} intensity={2.2} color="#FFF3E0" />
-      <pointLight ref={travelFillRef} position={[8, 5.2, 5.5]} intensity={12} distance={28} decay={1.6} color="#9AC5FF" />
+      <hemisphereLight args={['#DCE7F7', '#0E1218', 0.9]} />
+      <directionalLight ref={travelKeyRef} position={[4, 9.5, 7.5]} intensity={2.35} color="#FFF3E0" />
+      <pointLight ref={travelFillRef} position={[8, 5.2, 5.5]} intensity={14} distance={28} decay={1.6} color="#9AC5FF" />
 
       {/* Ground plane stretching across full 40 m corridor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.02, 0]}>
-        <planeGeometry args={[72, 26]} />
-        <meshStandardMaterial color="#0E1218" roughness={0.92} metalness={0.06} />
+        <planeGeometry args={[76, 30]} />
+        <meshStandardMaterial color="#0D1117" roughness={0.94} metalness={0.05} />
       </mesh>
 
-      {/* Road asphalt ribbon from x = -2 to x = 42 */}
+      {/* Realistic textured granular asphalt highway from x = -2 to x = 42 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0.005, 0]}>
-        <planeGeometry args={[46, 3.0]} />
-        <meshStandardMaterial ref={highwayMatRef} color="#181F29" roughness={0.82} metalness={0.08} />
+        <planeGeometry args={[46, 3.2]} />
+        <meshStandardMaterial
+          ref={highwayMatRef}
+          map={asphaltTex.map}
+          bumpMap={asphaltTex.bumpMap}
+          bumpScale={0.03}
+          roughness={0.88}
+          metalness={0.04}
+        />
       </mesh>
 
-      {/* Crisp highway edge shoulder strips */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0.012, -1.35]}>
-        <planeGeometry args={[45, 0.08]} />
-        <meshStandardMaterial color="#F4F1EA" roughness={0.6} transparent opacity={0.35} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0.012, 1.35]}>
-        <planeGeometry args={[45, 0.08]} />
-        <meshStandardMaterial color="#F4F1EA" roughness={0.6} transparent opacity={0.35} />
-      </mesh>
+      {/* Roadside reflective safety bollards along the inter-city highway stretch */}
+      {!isLite &&
+        [14, 17, 20, 23, 26].map((bx) => (
+          <group key={bx} position={[bx, 0, -1.85]}>
+            <mesh position={[0, 0.34, 0]}>
+              <cylinderGeometry args={[0.04, 0.05, 0.68, 8]} />
+              <meshStandardMaterial color="#252D3A" roughness={0.5} metalness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.56, 0]}>
+              <cylinderGeometry args={[0.046, 0.046, 0.1, 8]} />
+              <meshStandardMaterial color={COLORS.ember} emissive={COLORS.ember} emissiveIntensity={0.7} roughness={0.3} />
+            </mesh>
+          </group>
+        ))}
 
       {/* Active progress route tube */}
       <mesh geometry={corridorGeo}>
         <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={0.65} roughness={0.3} />
       </mesh>
 
-      {/* Sender platform (x = 0) */}
+      {/* Sender concrete dock platform (x = 0) */}
       <mesh position={[0, 0.06, 0]}>
-        <boxGeometry args={[2.6, 0.12, 2.6]} />
-        <meshStandardMaterial color="#1E2530" roughness={0.7} />
+        <boxGeometry args={[2.8, 0.12, 2.8]} />
+        <meshStandardMaterial map={dockTex} roughness={0.84} metalness={0.06} />
       </mesh>
-      <primitive object={senderMarker.root} position={[-0.9, 0.12, -0.8]} scale={1.3} />
+      <primitive object={senderMarker.root} position={[-0.95, 0.12, -0.85]} scale={1.3} />
 
-      {/* Chennai Origin Hub (x = 8.5) + internal conveyor & gantry scanner */}
+      {/* Chennai Origin Hub (x = 8.8) + internal conveyor & gantry scanner */}
       <primitive object={originHub.root} position={[8.8, 0, 0]} />
       <primitive object={conveyor.root} position={[8.4, 0.12, 0]} />
 
       {/* Coimbatore Destination Hub (x = 32) */}
       <primitive object={destHub.root} position={[32.0, 0, 0]} />
 
-      {/* Receiver doorstep platform (x = 40) */}
+      {/* Receiver doorstep concrete platform (x = 40) */}
       <mesh position={[40, 0.06, 0]}>
-        <boxGeometry args={[2.6, 0.12, 2.6]} />
-        <meshStandardMaterial color="#1E2530" roughness={0.7} />
+        <boxGeometry args={[2.8, 0.12, 2.8]} />
+        <meshStandardMaterial map={dockTex} roughness={0.84} metalness={0.06} />
       </mesh>
-      <primitive object={receiverMarker.root} position={[40, 0.12, -0.7]} />
+      <primitive object={receiverMarker.root} position={[40, 0.12, -0.75]} />
 
       {/* Vehicles & Hero Parcel */}
       <primitive object={pickupMoto.root} />

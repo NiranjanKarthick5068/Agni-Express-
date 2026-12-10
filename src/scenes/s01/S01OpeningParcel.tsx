@@ -220,7 +220,7 @@ export function S01OpeningParcel({ onJumpToBeat }: S01OpeningParcelProps) {
           </div>
 
           {/* Live demo shipment ledger readout */}
-          <div className="hidden sm:flex items-center gap-2 rounded-md border border-white/10 bg-[#14181E]/90 px-3 py-1.5 text-xs text-zinc-400 backdrop-blur-md">
+          <div className="hidden sm:flex items-center gap-2 rounded-md border border-white/10 bg-[#14181E]/95 px-3 py-1.5 text-xs text-zinc-400">
             <span className="font-mono-id font-semibold text-[#F4F1EA]">{HERO_SHIPMENT.id}</span>
             <span aria-hidden="true">·</span>
             <span>{HERO_SHIPMENT.originCity} → {HERO_SHIPMENT.destinationCity}</span>

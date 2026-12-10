@@ -210,7 +210,7 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
             {activeRole && (
               <div
                 data-testid="s02-role-detail"
-                className="pointer-events-auto w-full max-w-sm rounded-xl border border-white/15 bg-[#14181E]/95 p-4 shadow-2xl backdrop-blur-md md:mt-2"
+                className="pointer-events-auto w-full max-w-sm rounded-xl border border-white/15 bg-[#14181E]/95 p-4 shadow-2xl md:mt-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -256,12 +256,12 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
                       onJumpToBeat('s02', S02_BEATS[index].start + 0.05);
                     }}
                     aria-pressed={isSelected}
-                    className={`rounded-lg border px-3 py-2.5 text-left transition-all backdrop-blur-md ${
+                    className={`rounded-lg border px-3 py-2.5 text-left transition-all ${
                       isSelected || isBeatActive
                         ? 'border-[#FF5A1F] bg-[#14181E] opacity-100'
                         : isRevealed
-                          ? 'border-white/10 bg-[#14181E]/90 opacity-100 hover:border-white/25'
-                          : 'border-white/10 bg-[#14181E]/60 opacity-60 hover:opacity-95'
+                          ? 'border-white/10 bg-[#14181E]/95 opacity-100 hover:border-white/25'
+                          : 'border-white/10 bg-[#14181E]/75 opacity-55 hover:opacity-95'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono-id">
@@ -278,7 +278,7 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
             </div>
 
             {beatIndex === 6 && (
-              <div className="flex items-center justify-between rounded-lg border border-white/12 bg-[#14181E]/95 px-4 py-2.5 text-xs text-zinc-300 backdrop-blur-md">
+              <div className="flex items-center justify-between rounded-lg border border-white/12 bg-[#14181E]/95 px-4 py-2.5 text-xs text-zinc-300">
                 <span>Handover ready: Explore the four-channel Tiruchengode business model.</span>
                 <button
                   type="button"

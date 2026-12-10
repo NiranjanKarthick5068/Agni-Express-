@@ -69,7 +69,7 @@ export function S14LogisticsJourney({ onJumpToBeat }: S14LogisticsJourneyProps) 
       <div className="flex h-full w-full flex-col justify-between px-4 pt-[124px] pb-[118px] md:px-10 md:pt-24 md:pb-24">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           {/* Active Stage Info Card (top-left) */}
-          <div className="pointer-events-auto max-w-md rounded-xl border border-white/12 bg-[#14181E]/95 p-4 shadow-2xl backdrop-blur-md">
+          <div className="pointer-events-auto max-w-md rounded-xl border border-white/12 bg-[#14181E]/96 p-4 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-zinc-400">
                 Section 14 · Step {stageIndex + 1} of 12
@@ -91,7 +91,7 @@ export function S14LogisticsJourney({ onJumpToBeat }: S14LogisticsJourneyProps) 
           {/* Clickable 12-Status Vertical Side Rail (desktop right) */}
           <aside
             aria-label="12 shipment lifecycle statuses"
-            className="pointer-events-auto hidden w-60 rounded-xl border border-white/12 bg-[#14181E]/95 p-2.5 shadow-2xl backdrop-blur-md lg:block"
+            className="pointer-events-auto hidden w-60 rounded-xl border border-white/12 bg-[#14181E]/96 p-2.5 shadow-2xl lg:block"
           >
             <div className="mb-1.5 px-2 text-[11px] font-semibold text-zinc-400">
               12-Stage Status Rail

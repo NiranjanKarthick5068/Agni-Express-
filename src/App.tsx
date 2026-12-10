@@ -67,9 +67,13 @@ export default function App() {
   const tier = useSceneStore((s) => s.tier);
   const activeSceneId = useSceneStore((s) => s.activeSceneId);
 
-  // Refresh ScrollTrigger after fonts load and on real resize
+  // Single coordinated ScrollTrigger refresh on mount, tier change, fonts load, and resize
   useEffect(() => {
     let resizeTimer = 0;
+    const initTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 80);
+
     const handleResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
@@ -77,7 +81,7 @@ export default function App() {
       }, 160);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         ScrollTrigger.refresh();
@@ -85,10 +89,11 @@ export default function App() {
     }
 
     return () => {
+      window.clearTimeout(initTimer);
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [tier]);
 
   // Scroll smoothly to any scene + normalized local progress (purely driving native scroll)
   const jumpToSceneProgress = useCallback((sceneId: string, progress: number) => {
