@@ -31,27 +31,27 @@ export function DebugOverlay() {
     <aside
       data-testid="debug-overlay"
       aria-label="Presentation debug overlay"
-      className="fixed top-28 right-4 z-50 w-72 rounded-[12px] border border-[#FFB020]/50 bg-[#0B0D10] p-3 font-mono-id text-[11px] text-[#F4F1EA] md:right-8"
+      className="fixed top-28 right-4 z-50 w-72 rounded-lg border border-white/15 bg-[#14181E]/95 p-3 font-mono-id text-[11px] text-[#F4F1EA] shadow-2xl backdrop-blur-md md:right-8"
     >
-      <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5 text-[#FFB020]">
+      <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5 font-semibold text-[#FF5A1F]">
         <span>DEBUG OVERLAY (?debug=1)</span>
         <span>{fps} FPS</span>
       </div>
-      <dl className="grid grid-cols-2 gap-y-1 text-[#B8B4AA]">
+      <dl className="grid grid-cols-2 gap-y-1 text-zinc-400">
         <dt>Scene</dt>
-        <dd className="text-right text-[#F4F1EA]">{activeSceneId.toUpperCase()} ({activeBeatLabel})</dd>
+        <dd className="text-right font-semibold text-[#F4F1EA]">{activeSceneId.toUpperCase()} ({activeBeatLabel})</dd>
         <dt>Local p</dt>
-        <dd className="text-right text-[#FF5A1F]">{liveP.toFixed(3)}</dd>
+        <dd className="text-right font-semibold text-[#FF5A1F]">{liveP.toFixed(3)}</dd>
         <dt>Tier</dt>
         <dd className="text-right text-[#F4F1EA]">{tier}</dd>
         <dt>Renderer</dt>
         <dd className="text-right text-[#F4F1EA]">{isSoftwareGl ? 'Software WebGL' : 'Hardware GPU'}</dd>
       </dl>
       <div className="mt-2.5 border-t border-white/10 pt-2">
-        <div className="text-[10px] text-[#FFB020]">
+        <div className="text-[10px] font-semibold text-[#FFB020]">
           Stand-in Procedural Assets ({standInAssets.length}):
         </div>
-        <div className="mt-1 max-h-24 overflow-y-auto text-[10px] leading-relaxed text-[#B8B4AA]">
+        <div className="mt-1 max-h-24 overflow-y-auto text-[10px] leading-relaxed text-zinc-400">
           {standInAssets.join(', ')}
         </div>
       </div>

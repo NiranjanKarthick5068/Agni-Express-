@@ -287,7 +287,7 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
       const borderMat = panelBorderMatRefs.current[i];
       if (borderMat) {
         const active = isSelected || (inS02 && targetPanel.isHighlighted);
-        borderMat.color.set(active ? COLORS.flame : '#2B3340');
+        borderMat.color.set(active ? COLORS.flame : '#2A313D');
         borderMat.emissive.set(active ? COLORS.flame : '#000000');
         borderMat.emissiveIntensity = active ? 0.35 : 0;
         borderMat.opacity = rise * targetPanel.opacity;
@@ -297,10 +297,10 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
 
   return (
     <group>
-      {/* Deep matte studio floor fading seamlessly into ink horizon */}
+      {/* Matte obsidian studio cyclorama floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow={!isSoftwareGl && !isLite}>
-        <circleGeometry args={[12, 48]} />
-        <meshStandardMaterial color="#0B0D10" roughness={0.98} metalness={0.0} envMapIntensity={0.1} />
+        <circleGeometry args={[14, 48]} />
+        <meshStandardMaterial color="#0F1318" roughness={0.9} metalness={0.08} envMapIntensity={0.35} />
       </mesh>
 
       {/* Soft radial contact shadow directly beneath hero parcel */}
@@ -368,9 +368,9 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
                 ref={(el) => {
                   panelBorderMatRefs.current[i] = el;
                 }}
-                color="#2B3340"
-                roughness={0.3}
-                metalness={0.78}
+                color="#2A313D"
+                roughness={0.35}
+                metalness={0.65}
                 transparent
               />
             </mesh>
@@ -382,7 +382,7 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
                   panelScreenMatRefs.current[i] = el;
                 }}
                 map={panelTextures[i]}
-                roughness={0.18}
+                roughness={0.22}
                 metalness={0.08}
                 transparent
               />
@@ -390,14 +390,14 @@ export function OpeningEcosystem3D({ isLite, isSoftwareGl }: OpeningEcosystem3DP
           </group>
         ))}
 
-      {/* Subtle slow studio dust motes (Full GPU tier only, <= 200) */}
+      {/* Subtle warm atmospheric dust motes (Full GPU tier only) */}
       {!isLite && !isSoftwareGl && (
         <points geometry={dustGeo}>
           <pointsMaterial
-            color={COLORS.paper}
-            size={0.022}
+            color="#F4F1EA"
+            size={0.018}
             transparent
-            opacity={0.22}
+            opacity={0.2}
             sizeAttenuation
             depthWrite={false}
           />

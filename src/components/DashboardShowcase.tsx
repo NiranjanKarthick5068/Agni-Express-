@@ -25,12 +25,6 @@ interface DashboardShowcaseProps {
   renderContent: (progress: number, beatIndex: number, isStatic: boolean) => ReactNode;
 }
 
-/**
- * DashboardShowcase hosts each Phase 2 web scene (S03–S09) cleanly:
- * - Headline & interactive beat buttons sit ABOVE the browser frame (never over data)
- * - Scrub progress quantized to 25 steps to keep typing/charts silky without per-pixel churn
- * - Full interactive click access inside every live workspace
- */
 export function DashboardShowcase({
   sceneId,
   sceneCode,
@@ -89,15 +83,13 @@ export function DashboardShowcase({
       staticContent={
         <div className="space-y-5">
           <div>
-            <div className="mb-1.5 text-xs font-mono-id text-[#B8B4AA]">
-              <span>{sceneCode}</span>
-              <span className="mx-2">/</span>
-              <span className="text-[#FF5A1F]">{roleBadge}</span>
-            </div>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-[#F4F1EA] md:text-4xl">
+            <p className="mb-1 text-xs font-medium text-zinc-400">
+              {sceneCode} · <span className="font-semibold text-[#FF5A1F]">{roleBadge}</span>
+            </p>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[#F4F1EA] md:text-3xl">
               {headline}
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm text-[#B8B4AA]">{subline}</p>
+            <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">{subline}</p>
           </div>
           <BrowserDeviceMockup url={url} roleBadge={roleBadge} progress={1} isStatic>
             {renderContent(1, beats.length - 1, true)}
@@ -107,31 +99,30 @@ export function DashboardShowcase({
     >
       <div className="pointer-events-auto flex h-full w-full flex-col justify-between bg-[#0B0D10] px-4 pt-[126px] pb-[118px] md:px-10 md:pt-24 md:pb-24">
         <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-3 min-h-0">
-          {/* Scene Headline + Clickable Beat Switcher (strictly ABOVE the browser frame) */}
           <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono-id text-[#B8B4AA]">
-                <span>{sceneCode}</span>
-                <span aria-hidden="true">/</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-400">
+                <span className="font-mono-id">{sceneCode}</span>
+                <span aria-hidden="true">·</span>
                 <span>{roleBadge}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#FF5A1F]">{activeBeat.label}</span>
+                <span className="font-semibold text-[#FF5A1F]">{activeBeat.label}</span>
               </div>
               <h2 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#F4F1EA] md:text-3xl">
                 {headline}
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-[#14181E] p-1">
               {beats.map((b, idx) => (
                 <button
                   key={b.label}
                   type="button"
                   onClick={() => onJumpToBeat(sceneId, Math.min(0.97, b.start + 0.04))}
-                  className={`rounded-[6px] border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                     idx === beatIndex
-                      ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#0B0D10]'
-                      : 'border-white/15 bg-[#14181E] text-[#B8B4AA] hover:border-white/30 hover:text-[#F4F1EA]'
+                      ? 'bg-[#FF5A1F] text-[#0B0D10] font-semibold'
+                      : 'text-zinc-400 hover:text-[#F4F1EA]'
                   }`}
                 >
                   {idx + 1}. {b.label}
@@ -140,7 +131,6 @@ export function DashboardShowcase({
             </div>
           </div>
 
-          {/* Live Interactive Browser Workspace */}
           <div className="flex-1 min-h-0 overflow-y-auto">
             <BrowserDeviceMockup
               url={url}

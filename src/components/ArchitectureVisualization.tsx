@@ -14,11 +14,6 @@ interface ArchitectureVisualizationProps {
   forceReplay?: boolean;
 }
 
-/**
- * Accessible SVG Technical Architecture diagram (Section 13).
- * Left-to-right layers: Clients -> API -> Services -> Data.
- * Every node is focusable/clickable and states its role + labelled connections.
- */
 export function ArchitectureVisualization({
   p,
   isStatic = false,
@@ -38,43 +33,40 @@ export function ArchitectureVisualization({
   );
 
   return (
-    <div className="space-y-3">
-      {/* Desktop / Tablet Left-to-Right Accessible SVG Diagram */}
+    <div className="space-y-4">
       {!isMobile && (
-        <div className="rounded-[14px] border border-white/10 bg-[#14181E] p-3.5">
+        <div className="rounded-xl border border-white/10 bg-[#14181E] p-4">
           <svg
             viewBox="0 0 1160 470"
-            className="h-auto max-h-[360px] w-full rounded-[10px] bg-[#0B0D10]"
+            className="h-auto max-h-[360px] w-full rounded-lg border border-white/10 bg-[#0B0D10]"
             role="img"
             aria-label="Proposed architecture diagram organized from Clients to API, Services, and Data"
           >
-            {/* Faint architectural depth grid */}
             <g stroke="rgba(244,241,234,0.05)" strokeWidth="1">
               {[94, 188, 282, 376].map((y) => <line key={y} x1="0" y1={y} x2="1160" y2={y} />)}
               {[290, 580, 870].map((x) => <line key={x} x1={x} y1="0" x2={x} y2="470" />)}
             </g>
 
-            {/* Layer Column Headers */}
             {[
-              { x: 135, title: 'CLIENTS' },
-              { x: 435, title: 'API GATEWAY' },
-              { x: 735, title: 'CORE SERVICES' },
-              { x: 1025, title: 'DATA & REPORTS' },
+              { x: 135, title: 'Clients' },
+              { x: 435, title: 'API Gateway' },
+              { x: 735, title: 'Core Services' },
+              { x: 1025, title: 'Data & Reports' },
             ].map((col) => (
               <text
                 key={col.title}
                 x={col.x}
                 y="26"
                 textAnchor="middle"
-                fill="#B8B4AA"
-                fontSize="11"
-                fontFamily="JetBrains Mono, monospace"
+                fill="#A1A6B2"
+                fontSize="12"
+                fontWeight="600"
+                fontFamily="Plus Jakarta Sans, sans-serif"
               >
                 {col.title}
               </text>
             ))}
 
-            {/* Labelled Connections with Explicit Non-Overlapping Label Pills */}
             {(() => {
               const posMap: Record<string, { x: number; y: number }> = {
                 'web-clients': { x: 135, y: 135 },
@@ -102,7 +94,6 @@ export function ArchitectureVisualization({
 
               return (
                 <>
-                  {/* Pass 1: Lines underneath */}
                   {S16_ARCH_EDGES.map((edge) => {
                     const from = posMap[edge.from];
                     const to = posMap[edge.to];
@@ -112,7 +103,6 @@ export function ArchitectureVisualization({
                       selectedNode.id === edge.from ||
                       selectedNode.id === edge.to ||
                       (replayOn && edge.replayStep !== undefined);
-                    // Route e7 (notifications -> mobile-clients) along a clean bottom curve
                     const d =
                       edge.id === 'e7'
                         ? `M ${from.x} ${from.y + 18} Q 435 375 ${to.x + 84} ${to.y + 10}`
@@ -122,15 +112,14 @@ export function ArchitectureVisualization({
                         key={edge.id}
                         d={d}
                         fill="none"
-                        opacity={visible ? 1 : 0.08}
-                        stroke={isHighlighted ? '#FF5A1F' : 'rgba(244,241,234,0.25)'}
-                        strokeWidth={isHighlighted ? 2.4 : 1.4}
+                        opacity={visible ? 1 : 0.14}
+                        stroke={isHighlighted ? '#FF5A1F' : 'rgba(244,241,234,0.2)'}
+                        strokeWidth={isHighlighted ? 2.2 : 1.3}
                         strokeDasharray={replayOn && edge.replayStep ? '6 4' : undefined}
                       />
                     );
                   })}
 
-                  {/* Pass 2: Focusable Interactive Nodes */}
                   {S16_ARCH_NODES.map((node) => {
                     const pos = posMap[node.id] ?? { x: node.x, y: node.y };
                     const visible = isStatic || effP >= node.appearAt;
@@ -139,7 +128,7 @@ export function ArchitectureVisualization({
                       <g
                         key={node.id}
                         transform={`translate(${pos.x - 88}, ${pos.y - 26})`}
-                        opacity={visible ? 1 : 0.14}
+                        opacity={visible ? 1 : 0.25}
                         role="button"
                         tabIndex={0}
                         aria-label={`${node.label}: ${node.role}`}
@@ -156,19 +145,19 @@ export function ArchitectureVisualization({
                         <rect
                           width="176"
                           height="52"
-                          rx="10"
-                          fill={isSel ? '#1C222B' : '#14181E'}
-                          stroke={isSel ? '#FF5A1F' : 'rgba(244,241,234,0.22)'}
-                          strokeWidth={isSel ? 2.2 : 1.2}
+                          rx="8"
+                          fill={isSel ? '#FF5A1F' : '#14181E'}
+                          stroke={isSel ? '#FF5A1F' : 'rgba(244,241,234,0.18)'}
+                          strokeWidth={isSel ? 2 : 1.2}
                         />
                         <text
                           x="88"
                           y="22"
                           textAnchor="middle"
-                          fill="#F4F1EA"
+                          fill={isSel ? '#0B0D10' : '#F4F1EA'}
                           fontSize="12"
                           fontWeight="600"
-                          fontFamily="Space Grotesk, sans-serif"
+                          fontFamily="Plus Jakarta Sans, sans-serif"
                         >
                           {node.label}
                         </text>
@@ -176,9 +165,9 @@ export function ArchitectureVisualization({
                           x="88"
                           y="38"
                           textAnchor="middle"
-                          fill={isSel ? '#FF5A1F' : '#B8B4AA'}
+                          fill={isSel ? '#231610' : '#8F96A3'}
                           fontSize="10"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontFamily="DM Sans, sans-serif"
                         >
                           {node.layer}
                         </text>
@@ -186,7 +175,6 @@ export function ArchitectureVisualization({
                     );
                   })}
 
-                  {/* Pass 3: Crisp Non-Overlapping Edge Label Pills on Top */}
                   {S16_ARCH_EDGES.map((edge) => {
                     const visible = isStatic || effP >= edge.appearAt;
                     const isHighlighted =
@@ -197,24 +185,25 @@ export function ArchitectureVisualization({
                     const lp = labelPos[edge.id];
                     if (!lp) return null;
                     const shortLabel = edge.label.length > 22 ? `${edge.label.slice(0, 20)}…` : edge.label;
-                    const boxW = Math.max(88, shortLabel.length * 6.4 + 14);
+                    const boxW = Math.max(92, shortLabel.length * 6.4 + 14);
                     return (
                       <g key={`${edge.id}-lbl`} transform={`translate(${lp.x - boxW / 2}, ${lp.y - 10})`}>
                         <rect
                           width={boxW}
                           height="20"
-                          rx="5"
-                          fill="#0B0D10"
-                          stroke="rgba(255,176,32,0.45)"
+                          rx="4"
+                          fill="#14181E"
+                          stroke="rgba(255,90,31,0.45)"
                           strokeWidth="1"
                         />
                         <text
                           x={boxW / 2}
                           y="13.5"
                           textAnchor="middle"
-                          fill="#FFB020"
+                          fill="#F4F1EA"
                           fontSize="9.5"
-                          fontFamily="JetBrains Mono, monospace"
+                          fontWeight="500"
+                          fontFamily="IBM Plex Mono, monospace"
                         >
                           {shortLabel}
                         </text>
@@ -228,7 +217,6 @@ export function ArchitectureVisualization({
         </div>
       )}
 
-      {/* Mobile Vertical Layered Node List */}
       {isMobile && (
         <div className="grid grid-cols-1 gap-2">
           {S16_ARCH_NODES.map((node) => (
@@ -236,55 +224,47 @@ export function ArchitectureVisualization({
               key={node.id}
               type="button"
               onClick={() => setSelectedNodeId(node.id)}
-              className={`rounded-[10px] border p-3 text-left text-xs ${
+              className={`rounded-lg border p-3 text-left text-xs ${
                 selectedNode.id === node.id
-                  ? 'border-[#FF5A1F] bg-[#1C222B]'
-                  : 'border-white/10 bg-[#14181E]'
+                  ? 'border-[#FF5A1F] bg-[#14181E]'
+                  : 'border-white/10 bg-[#14181E]/60'
               }`}
             >
-              <div className="flex items-center justify-between font-mono-id text-[10px] text-[#FF5A1F]">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF5A1F]">
                 <span>{node.layer}</span>
-                <span>{node.label}</span>
+                <span className="text-[#F4F1EA]">{node.label}</span>
               </div>
-              <div className="mt-1 text-[#B8B4AA]">{node.role}</div>
+              <div className="mt-1 text-zinc-400">{node.role}</div>
             </button>
           ))}
         </div>
       )}
 
-      {/* Selected Node Role Inspector + Live Hub Scan Replay Chain */}
-      <div className="grid gap-3 lg:grid-cols-12">
-        <div className="rounded-[12px] border border-[#FF5A1F]/40 bg-[#14181E] p-3.5 lg:col-span-6">
-          <div className="font-mono-id text-[11px] text-[#FF5A1F]">
-            SELECTED NODE · {selectedNode.label.toUpperCase()} ({selectedNode.layer})
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="rounded-xl border border-white/10 bg-[#14181E] p-4 lg:col-span-6">
+          <div className="text-xs font-semibold text-[#FF5A1F]">
+            Selected Node · {selectedNode.label} ({selectedNode.layer})
           </div>
-          <p className="mt-1 text-xs text-[#F4F1EA]">{selectedNode.role}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {connectedEdges.map((ed) => (
-              <span
-                key={ed.id}
-                className="rounded-[6px] border border-white/10 bg-[#0B0D10] px-2 py-0.5 font-mono-id text-[10px] text-[#FFB020]"
-              >
-                {ed.label}
-              </span>
-            ))}
-          </div>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-300">{selectedNode.role}</p>
+          <p className="mt-2.5 text-xs text-zinc-500">
+            Connections: <span className="text-zinc-200">{connectedEdges.map((ed) => ed.label).join(' · ')}</span>
+          </p>
         </div>
 
-        <div className="rounded-[12px] border border-white/10 bg-[#14181E] p-3.5 lg:col-span-6">
-          <div className="font-mono-id text-[11px] text-[#2FBF71]">
-            HUB SCAN REPLAY PULSE (END-TO-END FLOW)
+        <div className="rounded-xl border border-white/10 bg-[#14181E] p-4 lg:col-span-6">
+          <div className="text-xs font-semibold text-[#2FBF71]">
+            Hub Scan Replay Pulse (End-to-End Flow)
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono-id">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
             {S16_REPLAY_CHAIN.map((step, idx) => {
               const lit = replayOn && (forceReplay || idx <= ev.replayStepIndex);
               return (
                 <span
                   key={step}
-                  className={`rounded-[6px] border px-2 py-1 ${
+                  className={`rounded-md border px-2 py-1 font-medium ${
                     lit
-                      ? 'border-[#FF5A1F] bg-[#FF5A1F] font-bold text-[#0B0D10]'
-                      : 'border-white/10 bg-[#0B0D10] text-[#B8B4AA]'
+                      ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#0B0D10] font-semibold'
+                      : 'border-white/10 bg-[#0B0D10] text-zinc-400'
                   }`}
                 >
                   {idx + 1}. {step}
@@ -295,24 +275,23 @@ export function ArchitectureVisualization({
         </div>
       </div>
 
-      {/* Static Connection Reference Table */}
       {isStatic && (
-        <div className="overflow-x-auto rounded-[12px] border border-white/10 bg-[#14181E] p-4">
-          <div className="mb-2 font-mono-id text-xs text-[#FFB020]">ARCHITECTURE CONNECTIONS TABLE</div>
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#14181E] p-4">
+          <div className="mb-2 text-xs font-semibold text-[#F4F1EA]">Architecture Connections Table</div>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/10 font-mono-id text-[10px] text-[#B8B4AA]">
+            <thead className="border-b border-white/10 text-[11px] font-semibold text-zinc-400">
               <tr>
-                <th className="py-1.5 pr-3">From</th>
-                <th className="py-1.5 pr-3">To</th>
-                <th className="py-1.5">Connection &amp; Data Flow</th>
+                <th className="py-2 pr-3">From</th>
+                <th className="py-2 pr-3">To</th>
+                <th className="py-2">Connection &amp; Data Flow</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/10">
               {S16_ARCH_EDGES.map((ed) => (
                 <tr key={ed.id}>
-                  <td className="py-1.5 pr-3 font-medium text-[#F4F1EA]">{nodeMap.get(ed.from)?.label}</td>
-                  <td className="py-1.5 pr-3 font-medium text-[#F4F1EA]">{nodeMap.get(ed.to)?.label}</td>
-                  <td className="py-1.5 font-mono-id text-[#B8B4AA]">{ed.label}</td>
+                  <td className="py-2 pr-3 font-medium text-[#F4F1EA]">{nodeMap.get(ed.from)?.label}</td>
+                  <td className="py-2 pr-3 font-medium text-[#F4F1EA]">{nodeMap.get(ed.to)?.label}</td>
+                  <td className="py-2 text-zinc-400">{ed.label}</td>
                 </tr>
               ))}
             </tbody>

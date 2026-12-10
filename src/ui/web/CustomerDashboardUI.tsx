@@ -40,25 +40,25 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
   const deliveryAddrTyped = typedSlice('14 Race Course Rd, Coimbatore', rangeProgress(effP, 0.62, 0.78));
 
   return (
-    <div className="grid min-h-[430px] grid-cols-12 bg-[#0B0D10] text-[#F4F1EA]">
+    <div className="grid min-h-[430px] grid-cols-12 bg-[#0E1217] text-[#F4F1EA]">
       {/* Left Workspace Sidebar */}
-      <aside className="col-span-12 border-b border-white/10 bg-[#14181E] p-3 md:col-span-3 md:border-r md:border-b-0">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
+      <aside className="col-span-12 border-b border-[#262C36] bg-[#10141A] p-3.5 md:col-span-3 md:border-r md:border-b-0">
+        <div className="mb-3.5 flex items-center justify-between">
+          <div className="min-w-0">
             <div className="font-display text-sm font-bold text-[#F4F1EA]">{BRAND.wordmark}</div>
-            <div className="text-[11px] text-[#B8B4AA] truncate">{customer.name}</div>
+            <div className="truncate text-[11px] text-[#9EA7B3]">{customer.name}</div>
           </div>
-          <Bell className="h-4 w-4 text-[#FFB020]" aria-hidden="true" />
+          <Bell className="h-4 w-4 shrink-0 text-[#FF5A1F]" aria-hidden="true" />
         </div>
 
         <nav className="flex gap-1.5 md:flex-col" aria-label="Customer workspace navigation">
           <button
             type="button"
             onClick={() => setManualTab('shipments')}
-            className={`flex items-center gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === 'shipments'
-                ? 'bg-[#FF5A1F] text-[#0B0D10]'
-                : 'text-[#B8B4AA] hover:bg-white/5 hover:text-[#F4F1EA]'
+                ? 'bg-[#FF5A1F] text-[#0B0D10] font-semibold'
+                : 'text-[#9EA7B3] hover:bg-[#1B212A] hover:text-[#F4F1EA]'
             }`}
           >
             <Truck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,10 +68,10 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
           <button
             type="button"
             onClick={() => setManualTab('book')}
-            className={`flex items-center gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
               activeTab === 'book'
-                ? 'bg-[#FF5A1F] text-[#0B0D10]'
-                : 'text-[#B8B4AA] hover:bg-white/5 hover:text-[#F4F1EA]'
+                ? 'bg-[#FF5A1F] text-[#0B0D10] font-semibold'
+                : 'text-[#9EA7B3] hover:bg-[#1B212A] hover:text-[#F4F1EA]'
             }`}
           >
             <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -79,10 +79,10 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
           </button>
         </nav>
 
-        <div className="mt-4 hidden rounded-[8px] border border-white/10 bg-[#0B0D10] p-2.5 text-[11px] md:block">
-          <div className="font-mono-id text-[10px] text-[#B8B4AA]">SAVED ADDRESSES</div>
+        <div className="mt-4 hidden rounded-md border border-[#262C36] bg-[#14181E] p-2.5 text-[11px] md:block">
+          <div className="font-semibold text-[#9EA7B3]">Saved Addresses</div>
           {customer.savedAddresses.map((addr) => (
-            <div key={addr} className="mt-1.5 flex items-start gap-1.5 text-[#F4F1EA]/90">
+            <div key={addr} className="mt-1.5 flex items-start gap-1.5 text-[#D6DCE5]">
               <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-[#FF5A1F]" aria-hidden="true" />
               <span>{addr}</span>
             </div>
@@ -91,7 +91,7 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
       </aside>
 
       {/* Main Panel */}
-      <div className="relative col-span-12 space-y-4 p-4 md:col-span-9">
+      <div className="relative col-span-12 space-y-4 bg-[#0E1217] p-4 md:col-span-9">
         {/* 4 Metric Cards matching customerShipments rows */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
@@ -100,8 +100,8 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
             { label: 'Delivered', value: Math.round(deliveredCount * countScale) },
             { label: 'COD Value', value: `₹${Math.round(codTotal * countScale).toLocaleString('en-IN')}` },
           ].map((kpi) => (
-            <div key={kpi.label} className="rounded-[10px] border border-white/10 bg-[#14181E] px-3 py-2.5">
-              <div className="text-[11px] text-[#B8B4AA]">{kpi.label}</div>
+            <div key={kpi.label} className="rounded-lg border border-[#262C36] bg-[#14181E] px-3 py-2.5">
+              <div className="text-[11px] text-[#9EA7B3]">{kpi.label}</div>
               <div className="mt-0.5 font-display text-xl font-bold tabular-nums text-[#F4F1EA]">
                 {kpi.value}
               </div>
@@ -112,9 +112,9 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
         {activeTab === 'shipments' ? (
           <div className="grid gap-3 lg:grid-cols-12">
             {/* Shipment Table */}
-            <div className={`${drawerOpen ? 'lg:col-span-7' : 'lg:col-span-12'} overflow-x-auto rounded-[10px] border border-white/10 bg-[#14181E]`}>
+            <div className={`${drawerOpen ? 'lg:col-span-7' : 'lg:col-span-12'} overflow-x-auto rounded-lg border border-[#262C36] bg-[#14181E]`}>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/10 text-[10px] font-mono-id text-[#B8B4AA]">
+                <thead className="border-b border-[#262C36] bg-[#10141A] text-[11px] font-semibold text-[#9EA7B3]">
                   <tr>
                     <th className="px-3 py-2">Tracking ID</th>
                     <th className="px-3 py-2">Route</th>
@@ -122,7 +122,7 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
                     <th className="px-3 py-2">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-[#262C36]">
                   {customerShipments.map((sh) => {
                     const isSel = selectedShipment.id === sh.id;
                     return (
@@ -130,14 +130,14 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
                         key={sh.id}
                         onClick={() => setSelectedId(sh.id)}
                         className={`cursor-pointer transition-colors ${
-                          isSel ? 'bg-[#FF5A1F]/12' : 'hover:bg-white/5'
+                          isSel ? 'bg-[#1D2430]' : 'hover:bg-[#171C24]'
                         }`}
                       >
-                        <td className="px-3 py-2 font-mono-id font-medium text-[#F4F1EA]">{sh.id}</td>
-                        <td className="px-3 py-2 text-[#B8B4AA]">
+                        <td className="px-3 py-2 font-mono-id font-semibold text-[#F4F1EA]">{sh.id}</td>
+                        <td className="px-3 py-2 text-[#C4CCD6]">
                           {sh.originCity} → {sh.destinationCity}
                         </td>
-                        <td className="px-3 py-2 font-mono-id tabular-nums">
+                        <td className="px-3 py-2 font-mono-id tabular-nums text-[#D6DCE5]">
                           {sh.codAmountInr > 0 ? `₹${sh.codAmountInr.toLocaleString('en-IN')}` : 'Prepaid'}
                         </td>
                         <td className="px-3 py-2">
@@ -152,21 +152,21 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
 
             {/* Slide-in Tracking Drawer */}
             {drawerOpen && (
-              <div className="rounded-[10px] border border-[#FF5A1F]/40 bg-[#14181E] p-3.5 lg:col-span-5">
-                <div className="flex items-center justify-between">
+              <div className="rounded-lg border border-[#303846] bg-[#14181E] p-3.5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-mono-id text-xs font-bold text-[#F4F1EA]">{selectedShipment.id}</span>
                   <StatusChip status={selectedShipment.status} compact />
                 </div>
-                <p className="mt-1 text-[11px] text-[#B8B4AA]">
+                <p className="mt-1 text-[11px] text-[#9EA7B3]">
                   {selectedShipment.senderName} → {selectedShipment.receiverName}
                 </p>
                 <div className="mt-3 space-y-1.5">
                   {CORE_STATUS_ORDER.slice(0, 6).map((st, idx) => (
                     <div key={st} className="flex items-center gap-2 text-[11px]">
                       <span
-                        className={`h-2 w-2 rounded-full ${idx <= 4 ? 'bg-[#2FBF71]' : 'bg-white/20'}`}
+                        className={`h-2 w-2 rounded-full ${idx <= 4 ? 'bg-[#2FBF71]' : 'bg-[#2E3642]'}`}
                       />
-                      <span className={idx <= 4 ? 'text-[#F4F1EA]' : 'text-[#B8B4AA]/60'}>
+                      <span className={idx <= 4 ? 'font-medium text-[#F4F1EA]' : 'text-[#66707F]'}>
                         {st.replaceAll('_', ' ')}
                       </span>
                     </div>
@@ -177,38 +177,38 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
           </div>
         ) : (
           /* Booking Form (p 0.55..0.90) */
-          <div className="rounded-[10px] border border-white/10 bg-[#14181E] p-4">
-            <div className="mb-3 flex items-center justify-between">
+          <div className="rounded-lg border border-[#262C36] bg-[#14181E] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-display text-sm font-semibold text-[#F4F1EA]">
                 Book a Demo Parcel
               </h4>
-              <span className="font-mono-id text-[11px] text-[#FFB020]">
+              <span className="font-mono-id text-[11px] font-medium text-[#FFB020]">
                 Estimated fare: {BRAND.tbdToken}
               </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[8px] border border-white/10 bg-[#0B0D10] p-2.5 text-xs">
-                <div className="text-[10px] font-mono-id text-[#B8B4AA]">PICKUP ADDRESS (SAVED)</div>
+              <div className="rounded-md border border-[#262C36] bg-[#10141A] p-2.5 text-xs">
+                <div className="text-[11px] font-medium text-[#9EA7B3]">Pickup Address (Saved)</div>
                 <div className="mt-1 font-medium text-[#F4F1EA]">Demo Seller – Kaveri Crafts, Chennai</div>
               </div>
-              <div className="rounded-[8px] border border-[#FF5A1F]/40 bg-[#0B0D10] p-2.5 text-xs">
-                <div className="text-[10px] font-mono-id text-[#B8B4AA]">DELIVERY ADDRESS</div>
+              <div className="rounded-md border border-[#FF5A1F]/40 bg-[#10141A] p-2.5 text-xs">
+                <div className="text-[11px] font-medium text-[#9EA7B3]">Delivery Address</div>
                 <div className="mt-1 font-mono-id text-[#F4F1EA]">{deliveryAddrTyped || '14 Race Course Rd, Coimbatore'}</div>
               </div>
-              <div className="rounded-[8px] border border-white/10 bg-[#0B0D10] p-2.5 text-xs">
-                <div className="text-[10px] font-mono-id text-[#B8B4AA]">PARCEL DETAILS</div>
+              <div className="rounded-md border border-[#262C36] bg-[#10141A] p-2.5 text-xs">
+                <div className="text-[11px] font-medium text-[#9EA7B3]">Parcel Details</div>
                 <div className="mt-1 font-mono-id text-[#F4F1EA]">Medium box · 1.8 kg · COD ₹1,249</div>
               </div>
-              <div className="flex items-center justify-between rounded-[8px] border border-white/10 bg-[#0B0D10] p-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-md border border-[#262C36] bg-[#10141A] p-2.5 text-xs">
                 <div>
-                  <div className="text-[10px] font-mono-id text-[#B8B4AA]">QUOTED TARIFF</div>
+                  <div className="text-[11px] font-medium text-[#9EA7B3]">Quoted Tariff</div>
                   <div className="mt-0.5 font-mono-id font-semibold text-[#FFB020]">{BRAND.tbdToken}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBookedManually(true)}
-                  className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-[#0B0D10] hover:bg-[#ff713d]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-[#0B0D10] hover:bg-[#FF7340]"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Confirm Booking</span>
@@ -220,12 +220,12 @@ export function CustomerDashboardUI({ p, isStatic }: CustomerDashboardUIProps) {
 
         {/* Booking Success Toast */}
         {showToast && (
-          <div className="flex items-center justify-between rounded-[10px] border border-[#2FBF71]/50 bg-[#2FBF71]/15 px-3.5 py-2 text-xs text-[#F4F1EA]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#2FBF71]/35 bg-[#2FBF71]/10 px-3.5 py-2 text-xs text-[#D5F5E3]">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#2FBF71]" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2FBF71]" aria-hidden="true" />
               <span>Booking confirmed · Demo tracking ID AGX-DEMO-240143 queued for pickup.</span>
             </div>
-            <span className="font-mono-id text-[10px] text-[#2FBF71]">BOOKED</span>
+            <span className="font-mono-id text-[10px] font-semibold text-[#2FBF71]">BOOKED</span>
           </div>
         )}
       </div>

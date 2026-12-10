@@ -94,26 +94,26 @@ export function EcosystemFinale3D({ isLite }: EcosystemFinale3DProps) {
 
   return (
     <group>
-      {/* Matte studio floor */}
+      {/* Matte obsidian studio floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <circleGeometry args={[14, 48]} />
-        <meshStandardMaterial color="#0B0D10" roughness={0.98} metalness={0} envMapIntensity={0.1} />
+        <meshStandardMaterial color="#0D1016" roughness={0.92} metalness={0.05} envMapIntensity={0.3} />
       </mesh>
 
-      {/* Circular presentation plinth */}
+      {/* Circular architectural presentation plinth */}
       <mesh position={[0, 0.04, 0]}>
         <cylinderGeometry args={[3.4, 3.6, 0.08, 48]} />
-        <meshStandardMaterial color="#161B23" roughness={0.7} metalness={0.25} />
+        <meshStandardMaterial color="#181E27" roughness={0.5} metalness={0.25} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]}>
-        <ringGeometry args={[3.22, 3.32, 64]} />
-        <meshBasicMaterial color={COLORS.flame} transparent opacity={0.45} />
+        <ringGeometry args={[3.22, 3.3, 64]} />
+        <meshBasicMaterial color={COLORS.flame} transparent opacity={0.6} />
       </mesh>
 
-      {/* Glowing connecting routes */}
+      {/* Connecting route conduits */}
       {routeCurves.map((geo, idx) => (
         <mesh key={idx} geometry={geo} visible={!isLite || idx < 2}>
-          <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={0.6} roughness={0.35} />
+          <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={0.65} roughness={0.3} />
         </mesh>
       ))}
 

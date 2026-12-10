@@ -9,10 +9,6 @@ interface S16ArchitectureProps {
   onJumpToBeat: (sceneId: string, progress: number) => void;
 }
 
-/**
- * S16 Technical Architecture (Section 13).
- * Explicitly labelled "Proposed architecture – technology choices to be confirmed".
- */
 export function S16Architecture({ onJumpToBeat }: S16ArchitectureProps) {
   const [stepP, setStepP] = useState(0);
   const [manualReplay, setManualReplay] = useState(false);
@@ -48,10 +44,10 @@ export function S16Architecture({ onJumpToBeat }: S16ArchitectureProps) {
       staticContent={
         <div className="space-y-5">
           <div>
-            <div className="text-xs font-mono-id text-[#FFB020]">
-              S16 / SYSTEM · Proposed architecture – technology choices to be confirmed
-            </div>
-            <h2 className="mt-1 headline-scene text-[#F4F1EA]">
+            <p className="text-xs font-medium text-zinc-400">
+              Section 16 · System · Proposed architecture – technology choices to be confirmed
+            </p>
+            <h2 className="mt-1 headline-scene font-bold text-[#F4F1EA]">
               One central API unifying web, mobile, hubs, and tracking.
             </h2>
           </div>
@@ -63,10 +59,10 @@ export function S16Architecture({ onJumpToBeat }: S16ArchitectureProps) {
         <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-3 min-h-0 overflow-y-auto">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <div className="text-xs font-mono-id text-[#FFB020]">
-                S16 / SYSTEM · Proposed architecture – technology choices to be confirmed
-              </div>
-              <h2 className="mt-0.5 font-display text-2xl font-bold text-[#F4F1EA] md:text-4xl">
+              <p className="text-xs font-medium text-zinc-400">
+                Section 16 · System · Proposed architecture – technology choices to be confirmed
+              </p>
+              <h2 className="mt-0.5 font-display text-2xl font-bold text-[#F4F1EA] md:text-3xl">
                 Every scan flows through one validated platform.
               </h2>
             </div>
@@ -78,7 +74,7 @@ export function S16Architecture({ onJumpToBeat }: S16ArchitectureProps) {
                   setManualReplay(true);
                   onJumpToBeat('s16', 0.96);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#FF5A1F] px-3.5 py-1.5 text-xs font-semibold text-[#0B0D10] hover:bg-[#ff713d] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#FF5A1F] px-3.5 py-2 text-xs font-semibold text-[#0B0D10] hover:bg-[#ff6e3a] whitespace-nowrap"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Replay Hub Scan Pulse</span>

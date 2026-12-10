@@ -18,8 +18,10 @@ import { PresentationNavigation } from './components/PresentationNavigation';
 import { DebugOverlay } from './components/DebugOverlay';
 import { S01OpeningParcel } from './scenes/s01/S01OpeningParcel';
 import { S02BusinessIntro } from './scenes/s02/S02BusinessIntro';
+import { BusinessStrategyScenes } from './scenes/business/BusinessStrategyScenes';
 import { WebWorkspaceScenes } from './scenes/web/WebWorkspaceScenes';
 import { MobileAppScenes } from './scenes/mobile/MobileAppScenes';
+import { SM_MANAGER_SCREENS } from './ui/mobile/ManagerAppScreens';
 import { S14LogisticsJourney } from './scenes/s14/S14LogisticsJourney';
 import { S15Exceptions } from './scenes/s15/S15Exceptions';
 import { S16Architecture } from './scenes/s16/S16Architecture';
@@ -35,6 +37,12 @@ interface BeatBookmark {
 const ALL_STORY_BOOKMARKS: BeatBookmark[] = [
   ...S01_BEATS.map((b) => ({ sceneId: 's01', progress: Math.min(0.98, b.start + 0.03) })),
   ...S02_BEATS.map((b) => ({ sceneId: 's02', progress: Math.min(0.96, b.start + 0.04) })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'sa', progress })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'sb', progress })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'sc', progress })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'sd', progress })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'se', progress })),
+  ...[0.05, 0.52].map((progress) => ({ sceneId: 'sf', progress })),
   ...[0.04, 0.25, 0.52, 0.88].map((progress) => ({ sceneId: 's03', progress })),
   ...[0.04, 0.36, 0.62, 0.93].map((progress) => ({ sceneId: 's04', progress })),
   ...[0.04, 0.28, 0.52, 0.78].map((progress) => ({ sceneId: 's05', progress })),
@@ -46,6 +54,7 @@ const ALL_STORY_BOOKMARKS: BeatBookmark[] = [
   ...S11_CUSTOMER_SCREENS.map((s) => ({ sceneId: 's11', progress: Math.min(0.98, s.start + 0.02) })),
   ...S12_RIDER_SCREENS.map((s) => ({ sceneId: 's12', progress: Math.min(0.98, s.start + 0.02) })),
   ...S13_HUB_SCREENS.map((s) => ({ sceneId: 's13', progress: Math.min(0.98, s.start + 0.03) })),
+  ...SM_MANAGER_SCREENS.map((s) => ({ sceneId: 'sm', progress: Math.min(0.98, s.start + 0.03) })),
   ...S14_STATUS_STAGES.map((st) => ({ sceneId: 's14', progress: Math.min(0.98, st.start + 0.02) })),
   ...S15_EXCEPTION_CASES.map((ex) => ({ sceneId: 's15', progress: ex.index / 5 + 0.04 })),
   ...[0.05, 0.35, 0.68, 0.96].map((progress) => ({ sceneId: 's16', progress })),
@@ -196,6 +205,9 @@ export default function App() {
         {/* Phase 1: Intro (S01–S02) */}
         <S01OpeningParcel onJumpToBeat={jumpToSceneProgress} />
         <S02BusinessIntro onJumpToBeat={jumpToSceneProgress} />
+
+        {/* Business Plan & Tiruchengode Operations Strategy (Scenes A–F) */}
+        <BusinessStrategyScenes onJumpToBeat={jumpToSceneProgress} />
 
         {/* Phase 2: Web Experience (S03–S09) */}
         <WebWorkspaceScenes onJumpToBeat={jumpToSceneProgress} />

@@ -94,17 +94,13 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
     <div className="space-y-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="mb-2 text-xs font-mono-id text-[#B8B4AA]">
-            <span>S02</span>
-            <span className="mx-2">/</span>
-            <span>Business introduction</span>
-          </div>
-          <h2 className="headline-scene text-[#F4F1EA]">
+          <p className="mb-1 text-xs font-medium text-zinc-400">Section 02 · Business Introduction</p>
+          <h2 className="headline-scene font-bold text-[#F4F1EA]">
             One parcel. One connected system.
           </h2>
         </div>
-        <p className="max-w-md text-sm text-[#B8B4AA]">
-          Select any role to inspect how <span className="font-mono-id text-[#F4F1EA]">{HERO_SHIPMENT.id}</span> connects across the platform.
+        <p className="max-w-md text-sm text-zinc-400">
+          Select any role to inspect how <span className="font-mono-id font-medium text-[#F4F1EA]">{HERO_SHIPMENT.id}</span> connects across the platform.
         </p>
       </div>
 
@@ -120,22 +116,22 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
               type="button"
               onClick={() => setSelectedRoleId(isSelected ? null : role.id)}
               aria-pressed={isSelected}
-              className={`group text-left rounded-[12px] border p-5 transition-all ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-30 translate-y-2'
+              className={`group text-left rounded-xl border p-5 transition-all ${
+                isVisible ? 'opacity-100 translate-y-0' : 'opacity-35 translate-y-2'
               } ${
                 isSelected || isCurrentBeat
-                  ? 'border-[#FF5A1F] bg-[#1C222B]'
-                  : 'border-white/10 bg-[#14181E] hover:border-white/25'
+                  ? 'border-[#FF5A1F] bg-[#14181E]'
+                  : 'border-white/10 bg-[#14181E]/85 hover:border-white/25'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 text-xs font-mono-id text-[#B8B4AA]">
+              <div className="flex items-center justify-between gap-2 text-xs font-mono-id text-zinc-500">
                 <span>0{index + 1}</span>
-                <span style={{ color: role.accentColor }}>{role.metricValue}</span>
+                <span className="font-semibold text-[#FF5A1F]">{role.metricValue}</span>
               </div>
-              <h3 className="mt-2 font-display text-xl font-semibold text-[#F4F1EA]">
+              <h3 className="mt-2 font-display text-lg font-bold text-[#F4F1EA]">
                 {role.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#B8B4AA]">{role.oneLiner}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{role.oneLiner}</p>
             </button>
           );
         })}
@@ -144,29 +140,29 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
       {activeRole && (
         <div
           data-testid="s02-role-detail"
-          className="rounded-[12px] border border-[#FF5A1F]/50 bg-[#14181E] p-5"
+          className="rounded-xl border border-[#FF5A1F]/40 bg-[#14181E] p-5"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="text-xs font-mono-id text-[#FF5A1F]">
+              <div className="text-xs font-semibold text-[#FF5A1F]">
                 {activeRole.title} · {BRAND.demoBadgeText}
               </div>
-              <p className="mt-1 text-sm text-[#F4F1EA]">{activeRole.oneLiner}</p>
+              <p className="mt-1 text-sm text-zinc-300">{activeRole.oneLiner}</p>
             </div>
             <button
               type="button"
               onClick={() => setSelectedRoleId(null)}
               aria-label={`Close ${activeRole.title} details`}
-              className="rounded-[8px] border border-white/10 p-1.5 text-[#B8B4AA] hover:border-white/30 hover:text-[#F4F1EA]"
+              className="rounded-md border border-white/10 p-1.5 text-zinc-400 hover:border-white/25 hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {getRoleSnapshotRows(activeRole.id).map((row) => (
-              <div key={row.primary} className="rounded-[8px] border border-white/10 bg-[#0B0D10] px-3.5 py-2.5">
+              <div key={row.primary} className="rounded-lg bg-[#0B0D10] px-3.5 py-2.5">
                 <div className="text-sm font-medium text-[#F4F1EA]">{row.primary}</div>
-                <div className="mt-0.5 text-xs font-mono-id text-[#B8B4AA]">{row.secondary}</div>
+                <div className="mt-0.5 text-xs font-mono-id text-zinc-400">{row.secondary}</div>
               </div>
             ))}
           </div>
@@ -192,24 +188,21 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
       </p>
 
       {isLiteOrStatic ? (
-        <div className="pointer-events-auto flex h-full w-full items-start overflow-y-auto px-5 pt-24 pb-28 md:items-center md:px-12 md:py-24">
+        <div className="pointer-events-auto flex h-full w-full items-start overflow-y-auto bg-[#0B0D10] px-5 pt-24 pb-28 md:items-center md:px-12 md:py-24">
           <div className="mx-auto w-full max-w-6xl">{renderRoleGrid(false)}</div>
         </div>
       ) : (
         <div className="flex h-full w-full flex-col justify-between px-5 pt-24 pb-24 md:px-12 md:pt-28">
-          {/* Top title leaving the central 3D ring of 6 panels unobstructed */}
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div className="max-w-2xl">
-              <div className="mb-2 text-xs font-mono-id text-[#B8B4AA]">
-                <span>S02</span>
-                <span className="mx-2">/</span>
-                <span>Ecosystem Overview</span>
+              <div className="mb-1.5 text-xs font-medium text-zinc-400">
+                <span>Section 02 · Ecosystem Overview</span>
                 <span className="mx-2">·</span>
-                <span className="text-[#FF5A1F]">
-                  {beatIndex < 6 ? roles[beatIndex].title : 'Handover to Customer Web'}
+                <span className="font-semibold text-[#FF5A1F]">
+                  {beatIndex < 6 ? roles[beatIndex].title : 'Handover to Business Plan'}
                 </span>
               </div>
-              <h2 className="headline-scene text-[#F4F1EA]">
+              <h2 className="headline-scene font-bold text-[#F4F1EA]">
                 One parcel. One connected system.
               </h2>
             </div>
@@ -217,29 +210,29 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
             {activeRole && (
               <div
                 data-testid="s02-role-detail"
-                className="pointer-events-auto w-full max-w-sm rounded-[12px] border border-[#FF5A1F]/60 bg-[#14181E] p-4 md:mt-2"
+                className="pointer-events-auto w-full max-w-sm rounded-xl border border-white/15 bg-[#14181E]/95 p-4 shadow-2xl backdrop-blur-md md:mt-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs font-mono-id text-[#FF5A1F]">
+                    <div className="text-xs font-semibold text-[#FF5A1F]">
                       {activeRole.title} · {activeRole.metricValue}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#F4F1EA]">{activeRole.oneLiner}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">{activeRole.oneLiner}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedRoleId(null)}
                     aria-label={`Close ${activeRole.title} details`}
-                    className="rounded-[8px] border border-white/10 p-1 text-[#B8B4AA] hover:text-[#F4F1EA]"
+                    className="rounded-md border border-white/10 p-1 text-zinc-400 hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
                 <div className="mt-3 space-y-2">
                   {getRoleSnapshotRows(activeRole.id).map((row) => (
-                    <div key={row.primary} className="rounded-[8px] border border-white/10 bg-[#0B0D10] px-3 py-2">
+                    <div key={row.primary} className="rounded-lg bg-[#0B0D10] px-3 py-2">
                       <div className="text-xs font-medium text-[#F4F1EA]">{row.primary}</div>
-                      <div className="text-[11px] font-mono-id text-[#B8B4AA]">{row.secondary}</div>
+                      <div className="text-[11px] font-mono-id text-zinc-400">{row.secondary}</div>
                     </div>
                   ))}
                 </div>
@@ -247,7 +240,6 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
             )}
           </div>
 
-          {/* Bottom clickable 6-role dock (compact horizontal strip, solid surface, zero occlusion) */}
           <div className="pointer-events-auto space-y-2.5">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {roles.map((role, index) => {
@@ -264,36 +256,36 @@ export function S02BusinessIntro({ onJumpToBeat }: S02BusinessIntroProps) {
                       onJumpToBeat('s02', S02_BEATS[index].start + 0.05);
                     }}
                     aria-pressed={isSelected}
-                    className={`rounded-[10px] border px-3 py-2.5 text-left transition-all ${
+                    className={`rounded-lg border px-3 py-2.5 text-left transition-all backdrop-blur-md ${
                       isSelected || isBeatActive
-                        ? 'border-[#FF5A1F] bg-[#1C222B] opacity-100'
+                        ? 'border-[#FF5A1F] bg-[#14181E] opacity-100'
                         : isRevealed
-                          ? 'border-white/15 bg-[#14181E]/95 opacity-100 hover:border-white/30'
-                          : 'border-white/10 bg-[#14181E]/70 opacity-45 hover:opacity-85'
+                          ? 'border-white/10 bg-[#14181E]/90 opacity-100 hover:border-white/25'
+                          : 'border-white/10 bg-[#14181E]/60 opacity-60 hover:opacity-95'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono-id">
-                      <span className="text-[#B8B4AA]">0{index + 1}</span>
-                      <span style={{ color: role.accentColor }}>{role.metricValue}</span>
+                      <span className="text-zinc-500">0{index + 1}</span>
+                      <span className="font-semibold text-[#FF5A1F]">{role.metricValue}</span>
                     </div>
                     <div className="mt-1 font-display text-sm font-semibold text-[#F4F1EA] whitespace-nowrap truncate">
                       {role.title}
                     </div>
-                    <div className="mt-0.5 line-clamp-1 text-[11px] text-[#B8B4AA]">{role.oneLiner}</div>
+                    <div className="mt-0.5 line-clamp-1 text-[11px] text-zinc-400">{role.oneLiner}</div>
                   </button>
                 );
               })}
             </div>
 
             {beatIndex === 6 && (
-              <div className="flex items-center justify-between rounded-[10px] border border-[#FF5A1F]/40 bg-[#14181E] px-4 py-2 text-xs text-[#F4F1EA]">
-                <span>Handover ready: Customers panel expands directly into S03 Customer Website.</span>
+              <div className="flex items-center justify-between rounded-lg border border-white/12 bg-[#14181E]/95 px-4 py-2.5 text-xs text-zinc-300 backdrop-blur-md">
+                <span>Handover ready: Explore the four-channel Tiruchengode business model.</span>
                 <button
                   type="button"
-                  onClick={() => onJumpToBeat('s03', 0.04)}
-                  className="inline-flex items-center gap-1.5 font-medium text-[#FF5A1F] hover:underline whitespace-nowrap shrink-0"
+                  onClick={() => onJumpToBeat('sa', 0.04)}
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#FF5A1F] hover:underline whitespace-nowrap shrink-0"
                 >
-                  Open S03 Website
+                  Open Business Plan
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>

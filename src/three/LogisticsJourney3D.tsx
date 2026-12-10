@@ -176,25 +176,25 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
 
   return (
     <group>
-      {/* Dedicated camera-tracking studio lighting across full 40 m logistics corridor */}
+      {/* Dedicated camera-tracking obsidian studio lighting across full 40 m logistics corridor */}
       <primitive object={lightTargetObj} />
-      <hemisphereLight args={['#dce8ff', '#222b38', 1.45]} />
-      <directionalLight ref={travelKeyRef} position={[4, 9.5, 7.5]} intensity={2.4} color="#fff7ec" />
-      <pointLight ref={travelFillRef} position={[8, 5.2, 5.5]} intensity={18} distance={28} decay={1.6} color="#9bc4ff" />
+      <hemisphereLight args={['#DCE7F7', '#0E1218', 0.85]} />
+      <directionalLight ref={travelKeyRef} position={[4, 9.5, 7.5]} intensity={2.2} color="#FFF3E0" />
+      <pointLight ref={travelFillRef} position={[8, 5.2, 5.5]} intensity={12} distance={28} decay={1.6} color="#9AC5FF" />
 
       {/* Ground plane stretching across full 40 m corridor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.02, 0]}>
         <planeGeometry args={[72, 26]} />
-        <meshStandardMaterial color="#11161E" roughness={0.94} metalness={0.04} />
+        <meshStandardMaterial color="#0E1218" roughness={0.92} metalness={0.06} />
       </mesh>
 
       {/* Road asphalt ribbon from x = -2 to x = 42 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0.005, 0]}>
         <planeGeometry args={[46, 3.0]} />
-        <meshStandardMaterial ref={highwayMatRef} color="#242C38" roughness={0.84} metalness={0.06} />
+        <meshStandardMaterial ref={highwayMatRef} color="#181F29" roughness={0.82} metalness={0.08} />
       </mesh>
 
-      {/* Subtle highway edge shoulder strips */}
+      {/* Crisp highway edge shoulder strips */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, 0.012, -1.35]}>
         <planeGeometry args={[45, 0.08]} />
         <meshStandardMaterial color="#F4F1EA" roughness={0.6} transparent opacity={0.35} />
@@ -204,15 +204,15 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
         <meshStandardMaterial color="#F4F1EA" roughness={0.6} transparent opacity={0.35} />
       </mesh>
 
-      {/* Glowing active progress route tube */}
+      {/* Active progress route tube */}
       <mesh geometry={corridorGeo}>
-        <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={1.15} roughness={0.25} />
+        <meshStandardMaterial color={COLORS.flame} emissive={COLORS.flame} emissiveIntensity={0.65} roughness={0.3} />
       </mesh>
 
       {/* Sender platform (x = 0) */}
       <mesh position={[0, 0.06, 0]}>
         <boxGeometry args={[2.6, 0.12, 2.6]} />
-        <meshStandardMaterial color="#1C222B" roughness={0.7} />
+        <meshStandardMaterial color="#1E2530" roughness={0.7} />
       </mesh>
       <primitive object={senderMarker.root} position={[-0.9, 0.12, -0.8]} scale={1.3} />
 
@@ -226,7 +226,7 @@ export function LogisticsJourney3D({ isLite }: LogisticsJourney3DProps) {
       {/* Receiver doorstep platform (x = 40) */}
       <mesh position={[40, 0.06, 0]}>
         <boxGeometry args={[2.6, 0.12, 2.6]} />
-        <meshStandardMaterial color="#1C222B" roughness={0.7} />
+        <meshStandardMaterial color="#1E2530" roughness={0.7} />
       </mesh>
       <primitive object={receiverMarker.root} position={[40, 0.12, -0.7]} />
 

@@ -3,21 +3,23 @@
 :root {
   --agni-ink: #0B0D10;
   --agni-surface: #14181E;
-  --agni-surface-elevated: #1C222B;
+  --agni-surface-elevated: #1A2029;
+  --agni-border: rgba(244, 241, 234, 0.1);
   --agni-paper: #F4F1EA;
+  --agni-paper-muted: #A1A6B2;
   --agni-flame: #FF5A1F;
   --agni-ember: #FFB020;
   --agni-success: #2FBF71;
   --agni-danger: #E5484D;
   --agni-info: #3B82F6;
 
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 }
 
 html {
@@ -52,17 +54,17 @@ body {
 
 .headline-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.15rem, 4.4vw, 3.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .headline-scene {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.8vw, 4.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 

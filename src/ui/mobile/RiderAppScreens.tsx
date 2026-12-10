@@ -73,9 +73,12 @@ export function RiderAppScreens({ screenIndex, localP }: RiderAppScreensProps) {
         )}
 
         {screenIndex === 1 && (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between rounded-[12px] border border-[#2FBF71] bg-[#2FBF71]/15 p-3">
-              <span className="font-display text-sm font-bold text-[#2FBF71]">DUTY STATUS: ONLINE</span>
+              <div>
+                <div className="font-display text-sm font-bold text-[#2FBF71]">DUTY STATUS: ONLINE</div>
+                <div className="font-mono-id text-[9px] text-[#F4F1EA]/80">Rider 1 · Tiruchengode Zone 1 Core (Proposed)</div>
+              </div>
               <span className="h-3.5 w-3.5 rounded-full bg-[#2FBF71]" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -102,7 +105,10 @@ export function RiderAppScreens({ screenIndex, localP }: RiderAppScreensProps) {
             <div className="rounded-[12px] border-2 border-[#FF5A1F] bg-[#14181E] p-3.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono-id font-bold text-[#FF5A1F]">{HERO_SHIPMENT.id}</span>
-                <StatusChip status="PICKUP_ASSIGNED" compact />
+                <StatusChip status="PICKUP_ASSIGNED" compact surface="dark" />
+              </div>
+              <div className="mt-1 inline-block rounded bg-[#2FBF71]/20 px-1.5 py-0.5 font-mono-id text-[9px] text-[#2FBF71]">
+                SOURCE: CH3 OWN LOCAL · TIRUCHENGODE SHOP
               </div>
               <div className="mt-1.5 font-semibold">{HERO_SHIPMENT.senderName}</div>
               <div className="mt-0.5 text-[11px] text-[#B8B4AA]">1.8 kg · Medium box · COD ₹1,249</div>
@@ -115,13 +121,18 @@ export function RiderAppScreens({ screenIndex, localP }: RiderAppScreensProps) {
 
         {screenIndex === 3 && (
           <div className="space-y-2">
-            {[HERO_SHIPMENT, failedShipment, DEMO_SHIPMENTS[10]].map((stop, idx) => (
-              <div key={stop.id} className="rounded-[10px] border border-white/15 bg-[#14181E] p-3">
-                <div className="flex items-center justify-between font-mono-id text-[11px]">
+            {[
+              { stop: HERO_SHIPMENT, src: 'CH1 · Subcontract Ref (Demo)' },
+              { stop: failedShipment, src: 'CH2 · Marketplace Ref (Demo)' },
+              { stop: DEMO_SHIPMENTS[10], src: 'CH3 · Agni Own Local' },
+            ].map(({ stop, src }, idx) => (
+              <div key={stop.id} className="rounded-[10px] border border-white/15 bg-[#14181E] p-2.5">
+                <div className="flex items-center justify-between font-mono-id text-[10px]">
                   <span className="text-[#FFB020]">STOP 0{idx + 1} · {stop.id}</span>
                   <span>{stop.codAmountInr > 0 ? `₹${stop.codAmountInr}` : 'PREPAID'}</span>
                 </div>
-                <div className="mt-1 font-medium">{stop.receiverName}</div>
+                <div className="mt-0.5 font-mono-id text-[9px] text-[#93C5FD]">{src}</div>
+                <div className="mt-0.5 font-medium">{stop.receiverName}</div>
                 <div className="text-[11px] text-[#B8B4AA]">{stop.destinationCity}</div>
               </div>
             ))}

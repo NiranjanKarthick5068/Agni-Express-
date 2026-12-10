@@ -102,8 +102,8 @@ export function createTapeTexture(anisotropy = 4): THREE.CanvasTexture {
   ctx.fillRect(0, 116, 512, 12);
 
   // Repeating AGNI EXPRESS stencil
-  ctx.fillStyle = COLORS.paper;
-  ctx.font = '700 26px "Space Grotesk", sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText('AGNI EXPRESS', 26, 64);
   ctx.fillText('AGNI EXPRESS', 282, 64);
@@ -320,11 +320,11 @@ export function createFloorMapTexture(anisotropy = 4): THREE.CanvasTexture {
   canvas.height = 1024;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#0B0D10';
+  ctx.fillStyle = '#0F1318';
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Clean architectural grid
-  ctx.strokeStyle = 'rgba(244, 241, 234, 0.06)';
+  // Subtle architectural grid on dark studio floor
+  ctx.strokeStyle = 'rgba(244, 241, 234, 0.07)';
   ctx.lineWidth = 1.5;
   for (let i = 0; i <= 1024; i += 64) {
     ctx.beginPath();
@@ -337,36 +337,36 @@ export function createFloorMapTexture(anisotropy = 4): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Stylized Tamil Nadu corridor coast & highway contour lines
-  ctx.strokeStyle = 'rgba(255, 90, 31, 0.16)';
+  // Stylized Tamil Nadu corridor coast & highway contour line
+  ctx.strokeStyle = 'rgba(255, 90, 31, 0.25)';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(780, 140);
   ctx.bezierCurveTo(790, 380, 740, 620, 620, 880);
   ctx.stroke();
 
-  // Concentric radar rings at Origin (Chennai) and Destination (Coimbatore)
+  // Concentric hub rings at Origin (Chennai) and Destination (Coimbatore)
   const drawHubRing = (cx: number, cy: number, label: string) => {
-    ctx.strokeStyle = 'rgba(255, 90, 31, 0.34)';
+    ctx.strokeStyle = 'rgba(255, 90, 31, 0.45)';
     ctx.lineWidth = 2;
     for (const r of [24, 52, 86]) {
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(244, 241, 234, 0.65)';
-    ctx.font = '600 22px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(244, 241, 234, 0.85)';
+    ctx.font = '600 22px "IBM Plex Mono", monospace';
     ctx.fillText(label, cx - 56, cy + 114);
   };
 
   drawHubRing(240, 600, 'CHENNAI HUB');
   drawHubRing(780, 420, 'COIMBATORE HUB');
 
-  // Vignette fade to ink edges
+  // Vignette fade seamlessly into dark studio floor
   const rad = ctx.createRadialGradient(512, 512, 180, 512, 512, 512);
-  rad.addColorStop(0, 'rgba(11, 13, 16, 0)');
-  rad.addColorStop(0.75, 'rgba(11, 13, 16, 0.35)');
-  rad.addColorStop(1, 'rgba(11, 13, 16, 1)');
+  rad.addColorStop(0, 'rgba(15, 19, 24, 0)');
+  rad.addColorStop(0.75, 'rgba(15, 19, 24, 0.55)');
+  rad.addColorStop(1, 'rgba(15, 19, 24, 1)');
   ctx.fillStyle = rad;
   ctx.fillRect(0, 0, 1024, 1024);
 
@@ -387,37 +387,37 @@ export function createRolePanelTexture(
   canvas.height = 340;
   const ctx = canvas.getContext('2d')!;
 
-  // Dark panel surface
+  // Sleek dark obsidian panel surface
   ctx.fillStyle = '#14181E';
   ctx.fillRect(0, 0, 512, 340);
 
   // Subtle top bar
-  ctx.fillStyle = '#1C222B';
-  ctx.fillRect(0, 0, 512, 52);
+  ctx.fillStyle = '#0E1217';
+  ctx.fillRect(0, 0, 512, 54);
 
-  // Accent bar
-  ctx.fillStyle = accentHex;
-  ctx.fillRect(0, 0, 512, 6);
+  // Flame accent line
+  ctx.fillStyle = accentHex === '#F4F1EA' ? COLORS.flame : accentHex;
+  ctx.fillRect(0, 0, 512, 5);
 
-  // Header brand + tracking chip
+  // Header brand + tracking note
   ctx.fillStyle = '#F4F1EA';
-  ctx.font = '700 20px "Space Grotesk", sans-serif';
-  ctx.fillText('AGNI EXPRESS', 24, 34);
+  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('AGNI EXPRESS', 24, 35);
 
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '500 16px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#8F96A3';
+  ctx.font = '500 15px "IBM Plex Mono", monospace';
   ctx.textAlign = 'right';
-  ctx.fillText('DEMO DATA', 488, 34);
+  ctx.fillText('Demo data', 488, 35);
   ctx.textAlign = 'left';
 
   // Role title
   ctx.fillStyle = '#F4F1EA';
-  ctx.font = '700 42px "Space Grotesk", sans-serif';
+  ctx.font = '700 40px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(title, 24, 118);
 
-  // Subtitle wrapped simply
-  ctx.fillStyle = '#B8B4AA';
-  ctx.font = '400 18px "Inter", sans-serif';
+  // Subtitle wrapped cleanly
+  ctx.fillStyle = '#A1A6B2';
+  ctx.font = '400 18px "DM Sans", sans-serif';
   const words = subtitle.split(' ');
   let line = '';
   let y = 156;
@@ -433,20 +433,20 @@ export function createRolePanelTexture(
   }
   if (line) ctx.fillText(line, 24, y);
 
-  // Stylized mini UI bars representing live data rows
-  ctx.fillStyle = '#1C222B';
+  // Clean data summary row
+  ctx.fillStyle = '#0D1015';
   ctx.fillRect(24, 224, 464, 88);
-  ctx.strokeStyle = 'rgba(244,241,234,0.12)';
+  ctx.strokeStyle = 'rgba(244, 241, 234, 0.14)';
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 224, 464, 88);
 
   ctx.fillStyle = accentHex;
-  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
   ctx.fillText(metricValue, 42, 266);
 
-  ctx.fillStyle = '#9CA3AF';
-  ctx.font = '500 15px "JetBrains Mono", monospace';
-  ctx.fillText('SYNCED WITH AGX-DEMO-240117', 42, 294);
+  ctx.fillStyle = '#8F96A3';
+  ctx.font = '500 15px "IBM Plex Mono", monospace';
+  ctx.fillText('Synced with AGX-DEMO-240117', 42, 294);
 
   const tex = new THREE.CanvasTexture(canvas);
   configureColorTexture(tex, anisotropy);

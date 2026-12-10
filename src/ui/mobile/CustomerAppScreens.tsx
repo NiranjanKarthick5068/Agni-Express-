@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BRAND } from '../../design/tokens';
 import { CORE_STATUS_ORDER, DEMO_CUSTOMERS, DEMO_SHIPMENTS, HERO_SHIPMENT } from '../../data/demo';
+import { DEMO_CARRIER_QUOTE_OPTIONS, estimateDemoCarrierQuote, lookupPinServiceability } from '../../data/businessPlan';
 import { S11_CUSTOMER_SCREENS, typedSlice } from '../../scenes/choreographyFull';
 import { StatusChip } from '../../components/StatusChip';
 
@@ -27,6 +28,13 @@ export function CustomerAppScreens({ screenIndex, localP }: CustomerAppScreensPr
   const [sizeChip, setSizeChip] = useState<'Small' | 'Medium' | 'Large'>('Medium');
   const [weightKg, setWeightKg] = useState(1.8);
   const [codOn, setCodOn] = useState(true);
+  const [sendMode, setSendMode] = useState<'own_local' | 'third_party'>('third_party');
+  const [destPin, setDestPin] = useState('600001');
+  const [carrierId, setCarrierId] = useState(DEMO_CARRIER_QUOTE_OPTIONS[0].id);
+
+  const pinLookup = lookupPinServiceability(destPin);
+  const chosenCarrier = DEMO_CARRIER_QUOTE_OPTIONS.find((c) => c.id === carrierId) ?? DEMO_CARRIER_QUOTE_OPTIONS[0];
+  const carrierQuoteInr = estimateDemoCarrierQuote(chosenCarrier, weightKg);
 
   const screen = S11_CUSTOMER_SCREENS[screenIndex] ?? S11_CUSTOMER_SCREENS[0];
   const customer = DEMO_CUSTOMERS[0];
@@ -111,7 +119,7 @@ export function CustomerAppScreens({ screenIndex, localP }: CustomerAppScreensPr
             <div className="rounded-[16px] bg-[#0B0D10] p-3.5 text-[#F4F1EA]">
               <div className="flex items-center justify-between">
                 <span className="font-mono-id text-[11px] text-[#FFB020]">{HERO_SHIPMENT.id}</span>
-                <StatusChip status={HERO_SHIPMENT.status} compact />
+                <StatusChip status={HERO_SHIPMENT.status} compact surface="dark" />
               </div>
               <div className="mt-2 font-display text-base font-bold">Chennai → Coimbatore</div>
               <div className="mt-1 text-[11px] text-[#B8B4AA]">Expected: {HERO_SHIPMENT.expectedDate} · COD ₹1,249</div>
@@ -127,18 +135,56 @@ export function CustomerAppScreens({ screenIndex, localP }: CustomerAppScreensPr
         )}
 
         {screenIndex === 4 && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-[12px] bg-white p-3 font-mono-id text-[10px]">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between rounded-[12px] bg-white p-2.5 font-mono-id text-[10px]">
               <span className="font-bold text-[#FF5A1F]">1. Route</span>
               <span>2. Pickup</span>
-              <span>3. Details</span>
-              <span>4. Confirm</span>
+              <span>3. Quote</span>
+              <span>4. Receipt</span>
             </div>
-            <div className="rounded-[16px] bg-white p-4 space-y-2">
-              <div className="font-display text-base font-bold">Start a new parcel booking</div>
-              <p className="text-[#0B0D10]/70">Standard courier pickup from Chennai to Coimbatore.</p>
-              <div className="flex h-12 items-center justify-center rounded-[12px] bg-[#FF5A1F] font-semibold text-[#0B0D10]">
-                Choose Pickup Address
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSendMode('own_local');
+                  setDestPin('637211');
+                }}
+                className={`rounded-[10px] border px-2 py-2 text-[10px] font-semibold ${
+                  sendMode === 'own_local' ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#0B0D10]' : 'border-[#0B0D10]/15 bg-white'
+                }`}
+              >
+                Own Local (Tiruchengode)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSendMode('third_party');
+                  setDestPin('600001');
+                }}
+                className={`rounded-[10px] border px-2 py-2 text-[10px] font-semibold ${
+                  sendMode === 'third_party' ? 'border-[#3B82F6] bg-[#3B82F6] text-white' : 'border-[#0B0D10]/15 bg-white'
+                }`}
+              >
+                3rd-Party Courier
+              </button>
+            </div>
+            <div className="rounded-[14px] bg-white p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-id text-[10px] text-[#0B0D10]/60">DESTINATION PIN</span>
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={destPin}
+                  onChange={(e) => setDestPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  aria-label="Mobile destination PIN"
+                  className="w-20 rounded border border-[#0B0D10]/20 bg-[#F4F1EA] px-2 py-0.5 font-mono-id text-[11px]"
+                />
+              </div>
+              <div className="rounded-[8px] bg-[#F4F1EA] p-2 text-[10px] text-[#0B0D10]/80">
+                <strong>{pinLookup.zoneName}</strong> · {pinLookup.statusLabel}
+              </div>
+              <div className="flex h-10 items-center justify-center rounded-[10px] bg-[#FF5A1F] font-semibold text-[#0B0D10]">
+                {sendMode === 'third_party' ? 'Compare 3rd-Party Couriers' : 'Choose Local Pickup'}
               </div>
             </div>
           </div>
@@ -211,42 +257,70 @@ export function CustomerAppScreens({ screenIndex, localP }: CustomerAppScreensPr
             <button
               type="button"
               onClick={() => setCodOn((c) => !c)}
-              className="flex h-12 w-full items-center justify-between rounded-[12px] bg-white px-3.5 font-semibold"
+              className="flex h-11 w-full items-center justify-between rounded-[12px] bg-white px-3.5 font-semibold"
             >
               <span>Cash on Delivery (₹1,249)</span>
               <span className={`rounded-full px-2.5 py-0.5 text-[10px] ${codOn ? 'bg-[#2FBF71] text-[#0B0D10]' : 'bg-[#0B0D10]/15'}`}>
                 {codOn ? 'ON' : 'OFF'}
               </span>
             </button>
+            <div className="rounded-[12px] border border-[#3B82F6]/30 bg-white p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between font-mono-id text-[10px]">
+                <span className="text-[#1D4ED8] font-bold">3RD-PARTY QUOTE (DEMO)</span>
+                <span className="font-bold">₹{carrierQuoteInr}</span>
+              </div>
+              <div className="flex gap-1">
+                {DEMO_CARRIER_QUOTE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCarrierId(opt.id)}
+                    className={`flex-1 rounded border px-1.5 py-1 text-[9px] font-semibold ${
+                      carrierId === opt.id ? 'border-[#3B82F6] bg-[#3B82F6] text-white' : 'border-[#0B0D10]/15 bg-[#F4F1EA]'
+                    }`}
+                  >
+                    {opt.serviceMode}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
         {screenIndex === 8 && (
-          <div className="space-y-3 rounded-[16px] bg-white p-4 text-center shadow-sm">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#2FBF71]" aria-hidden="true" />
-            <div className="font-display text-lg font-bold">Booking Confirmed</div>
-            <div className="rounded-[8px] bg-[#F4F1EA] py-2 font-mono-id text-sm font-bold text-[#FF5A1F]">
-              {HERO_SHIPMENT.id}
+          <div className="space-y-2.5 rounded-[16px] bg-white p-4 text-center shadow-sm">
+            <CheckCircle2 className="mx-auto h-9 w-9 text-[#2FBF71]" aria-hidden="true" />
+            <div className="font-display text-base font-bold">Booking Receipt Confirmed</div>
+            <div className="rounded-[8px] bg-[#F4F1EA] py-1.5 font-mono-id text-xs font-bold text-[#FF5A1F]">
+              {HERO_SHIPMENT.id} · EXT-DEMO-8841209
             </div>
-            <div className="text-[11px] text-[#0B0D10]/70">
-              Chennai → Coimbatore · 1.8 kg · Tariff {BRAND.tbdToken}
+            <div className="text-[11px] text-[#0B0D10]/75">
+              Tiruchengode Desk → PIN {destPin} · {weightKg.toFixed(1)} kg · Demo Quote ₹{carrierQuoteInr}
+            </div>
+            <div className="rounded-[8px] border border-[#3B82F6]/25 bg-[#EFF6FF] p-2 text-[10px] text-[#1E3A8A]">
+              Onward transport handled by {chosenCarrier.carrierLabel}. External tracking details provided after handover.
             </div>
           </div>
         )}
 
         {screenIndex === 9 && (
           <div className="space-y-2.5">
-            <svg viewBox="0 0 260 170" className="w-full rounded-[14px] bg-[#0B0D10]" role="img" aria-label="Customer app live route map">
-              <path d="M 32 132 Q 130 48 228 92" fill="none" stroke="#FF5A1F" strokeWidth="4" />
-              <circle cx="32" cy="132" r="7" fill="#FF5A1F" />
-              <circle cx="228" cy="92" r="7" fill="#2FBF71" />
-              <circle cx={32 + localP * 196} cy={104 - Math.sin(localP * Math.PI) * 32} r="8" fill="#FFB020" />
-              <text x="20" y="154" fill="#F4F1EA" fontSize="10" fontFamily="JetBrains Mono, monospace">Chennai</text>
-              <text x="178" y="122" fill="#F4F1EA" fontSize="10" fontFamily="JetBrains Mono, monospace">Coimbatore</text>
+            <svg viewBox="0 0 260 156" className="w-full rounded-[14px] bg-[#0B0D10]" role="img" aria-label="Customer app live route map">
+              <path d="M 32 122 Q 130 42 228 84" fill="none" stroke="#FF5A1F" strokeWidth="4" />
+              <circle cx="32" cy="122" r="7" fill="#FF5A1F" />
+              <circle cx="228" cy="84" r="7" fill="#2FBF71" />
+              <circle cx={32 + localP * 196} cy={96 - Math.sin(localP * Math.PI) * 30} r="8" fill="#FFB020" />
+              <text x="20" y="144" fill="#F4F1EA" fontSize="10" fontFamily="JetBrains Mono, monospace">Tiruchengode</text>
+              <text x="178" y="114" fill="#F4F1EA" fontSize="10" fontFamily="JetBrains Mono, monospace">Coimbatore</text>
             </svg>
-            <div className="rounded-[12px] bg-white p-3">
-              <div className="font-mono-id text-xs font-bold">{HERO_SHIPMENT.id}</div>
-              <div className="mt-0.5 text-[11px] text-[#0B0D10]/70">Demo Rider R-07 · Expected {HERO_SHIPMENT.expectedDate}</div>
+            <div className="rounded-[12px] bg-white p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono-id text-xs font-bold">{HERO_SHIPMENT.id}</span>
+                <span className="rounded bg-[#EFF6FF] px-1.5 py-0.5 font-mono-id text-[9px] text-[#1D4ED8]">3rd-Party Ref</span>
+              </div>
+              <div className="mt-0.5 text-[10px] text-[#0B0D10]/70">
+                External AWB: EXT-DEMO-8841209 · Carrier tracking assistance active
+              </div>
             </div>
           </div>
         )}

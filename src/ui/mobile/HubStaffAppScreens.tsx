@@ -86,9 +86,17 @@ export function HubStaffAppScreens({ screenIndex, localP }: HubStaffAppScreensPr
               <span>INBOUND REMAINING</span>
               <span className="text-base font-bold text-[#FFB020]">{expectedRemaining}</span>
             </div>
-            {['AGX-DEMO-240117', 'AGX-DEMO-240121', 'AGX-DEMO-240123', 'AGX-DEMO-240126'].map((id, idx) => (
-              <div key={id} className="flex items-center justify-between rounded-[6px] border border-[#0B0D10]/15 bg-white px-2.5 py-2">
-                <span className="font-bold">{id}</span>
+            {[
+              { id: 'AGX-DEMO-240117', src: 'CH1 · Subcontract (Demo)' },
+              { id: 'AGX-DEMO-240121', src: 'CH3 · Own Local' },
+              { id: 'AGX-DEMO-240123', src: 'CH4 · 3rd-Party Handover' },
+              { id: 'AGX-DEMO-240126', src: 'CH2 · Marketplace (Demo)' },
+            ].map((row, idx) => (
+              <div key={row.id} className="flex items-center justify-between rounded-[6px] border border-[#0B0D10]/15 bg-white px-2.5 py-1.5">
+                <div>
+                  <div className="font-bold">{row.id}</div>
+                  <div className="text-[9px] text-[#0B0D10]/60">{row.src}</div>
+                </div>
                 <span className={idx < 2 ? 'text-[#2FBF71] font-bold' : 'text-[#0B0D10]/55'}>
                   {idx < 2 ? 'RECEIVED ✓' : 'EXPECTED'}
                 </span>
@@ -105,7 +113,10 @@ export function HubStaffAppScreens({ screenIndex, localP }: HubStaffAppScreensPr
               <div className="mt-2 text-[11px] text-[#2FBF71]">BEEP · HAPTIC CONFIRMED</div>
             </div>
             <div className="flex items-center justify-between rounded-[8px] border border-[#0B0D10]/20 bg-white p-2.5">
-              <span className="font-bold">{HERO_SHIPMENT.id}</span>
+              <div>
+                <div className="font-bold">{HERO_SHIPMENT.id}</div>
+                <div className="text-[9px] text-[#0B0D10]/60">CH1 · Subcontract · Partner Ref Pending</div>
+              </div>
               <StatusChip status={localP > 0.4 ? 'SCANNED' : 'ORIGIN_HUB'} compact surface="light" />
             </div>
           </div>
